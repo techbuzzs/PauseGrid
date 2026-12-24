@@ -1,0 +1,107 @@
+export type ThemeMode = 'light' | 'dark';
+
+export type Screen =
+  | { view: 'home' }
+  | { view: 'crossword'; puzzleId?: string; isDaily?: boolean }
+  | { view: 'crossword-archive' }
+  | { view: 'sudoku'; difficulty?: SudokuDifficulty; dateKey?: string };
+
+export interface AppSettings {
+  theme: ThemeMode;
+  audioEnabled: boolean;
+  hapticsEnabled: boolean;
+}
+
+export type ClueDirection = 'across' | 'down';
+
+export type PuzzleDifficulty = 'Easy' | 'Medium' | 'Hard';
+
+export interface CrosswordClue {
+  number: number;
+  clue: string;
+  answer: string;
+  row: number;
+  col: number;
+  length: number;
+}
+
+export interface CrosswordPuzzle {
+  id: string;
+  index: number;
+  title: string;
+  difficulty: PuzzleDifficulty;
+  layout: string;
+  grid: string[];
+  clues: {
+    across: CrosswordClue[];
+    down: CrosswordClue[];
+  };
+}
+
+export interface CrosswordCellStatus {
+  checkedCorrect?: boolean;
+  checkedWrong?: boolean;
+  revealed?: boolean;
+}
+
+export interface CrosswordProgress {
+  puzzleId: string;
+  entries: string[][];
+  cellStatus: CrosswordCellStatus[][];
+  elapsedSeconds: number;
+  completed: boolean;
+  completedAt?: number;
+  assistsUsed: number;
+  isDaily?: boolean;
+  dateKey?: string;
+}
+
+export interface StreakStats {
+  currentStreak: number;
+  bestStreak: number;
+  lastCompletedDate: string | null;
+  completedDates: string[];
+}
+
+export interface CrosswordStats extends StreakStats {
+  totalSolved: number;
+  bestTimeSeconds: number | null;
+}
+
+export type SudokuDifficulty = 'easy' | 'medium' | 'hard';
+
+export interface SudokuPuzzle {
+  dateKey: string;
+  difficulty: SudokuDifficulty;
+  puzzle: number[][]; // 0 for empty
+  solution: number[][];
+  givensCount: number;
+}
+
+export interface SudokuMove {
+  row: number;
+  col: number;
+  prevValue: number;
+  nextValue: number;
+  prevNotes: number[];
+  nextNotes: number[];
+  clearedNotes: Array<{ row: number; col: number; digit: number }>;
+}
+
+export interface SudokuProgress {
+  dateKey: string;
+  difficulty: SudokuDifficulty;
+  board: number[][];
+  notes: number[][][]; // 9x9 array of sorted candidate digits
+  elapsedSeconds: number;
+  completed: boolean;
+  completedAt?: number;
+  mistakes: number;
+  hintsUsed: number;
+  history: SudokuMove[];
+}
+
+export interface SudokuStats extends StreakStats {
+  totalSolved: number;
+  bestTimes: Partial<Record<SudokuDifficulty, number>>;
+}

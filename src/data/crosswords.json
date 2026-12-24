@@ -1,0 +1,3002 @@
+[
+  {
+    "id": "mini-01",
+    "index": 1,
+    "title": "Morning Pause",
+    "difficulty": "Easy",
+    "layout": "corners",
+    "grid": [
+      "#RID#",
+      "TIMID",
+      "USAGE",
+      "BEGIN",
+      "#NET#"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Clear away",
+          "answer": "RID",
+          "row": 0,
+          "col": 1,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Shy and gentle",
+          "answer": "TIMID",
+          "row": 1,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 6,
+          "clue": "How it's used",
+          "answer": "USAGE",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 7,
+          "clue": "Start fresh",
+          "answer": "BEGIN",
+          "row": 3,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Tennis court divider",
+          "answer": "NET",
+          "row": 4,
+          "col": 1,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Up for the day",
+          "answer": "RISEN",
+          "row": 0,
+          "col": 1,
+          "length": 5
+        },
+        {
+          "number": 2,
+          "clue": "Picture frame fill",
+          "answer": "IMAGE",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 3,
+          "clue": "Number 1 through 9",
+          "answer": "DIGIT",
+          "row": 0,
+          "col": 3,
+          "length": 5
+        },
+        {
+          "number": 4,
+          "clue": "Soaking bath",
+          "answer": "TUB",
+          "row": 1,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 5,
+          "clue": "Cozy home study",
+          "answer": "DEN",
+          "row": 1,
+          "col": 4,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-02",
+    "index": 2,
+    "title": "Quiet Brew",
+    "difficulty": "Easy",
+    "layout": "stairs_a",
+    "grid": [
+      "FIR##",
+      "ATOM#",
+      "REBEL",
+      "#MIME",
+      "##NOD"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Evergreen tree",
+          "answer": "FIR",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Tiny matter unit",
+          "answer": "ATOM",
+          "row": 1,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Rule breaker",
+          "answer": "REBEL",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Silent performer",
+          "answer": "MIME",
+          "row": 3,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 9,
+          "clue": "Silent yes",
+          "answer": "NOD",
+          "row": 4,
+          "col": 2,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "A long way off",
+          "answer": "FAR",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 2,
+          "clue": "List entry",
+          "answer": "ITEM",
+          "row": 0,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Spring redbreast",
+          "answer": "ROBIN",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 5,
+          "clue": "Quick office note",
+          "answer": "MEMO",
+          "row": 1,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 7,
+          "clue": "Showed the way",
+          "answer": "LED",
+          "row": 2,
+          "col": 4,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-03",
+    "index": 3,
+    "title": "Calm Corners",
+    "difficulty": "Medium",
+    "layout": "stairs_b",
+    "grid": [
+      "##MAT",
+      "#HOME",
+      "WIDEN",
+      "OVEN#",
+      "EEL##"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Door welcome pad",
+          "answer": "MAT",
+          "row": 0,
+          "col": 2,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Cozy base",
+          "answer": "HOME",
+          "row": 1,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Make broader",
+          "answer": "WIDEN",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 6,
+          "clue": "Warm baker",
+          "answer": "OVEN",
+          "row": 3,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 7,
+          "clue": "Ribbon-like fish",
+          "answer": "EEL",
+          "row": 4,
+          "col": 0,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Display scale",
+          "answer": "MODEL",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 2,
+          "clue": "Closing prayer word",
+          "answer": "AMEN",
+          "row": 0,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Perfect score",
+          "answer": "TEN",
+          "row": 0,
+          "col": 4,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Honeybee home",
+          "answer": "HIVE",
+          "row": 1,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Deep sorrow",
+          "answer": "WOE",
+          "row": 2,
+          "col": 0,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-04",
+    "index": 4,
+    "title": "First Light",
+    "difficulty": "Easy",
+    "layout": "dstep_a",
+    "grid": [
+      "WASH#",
+      "ALTO#",
+      "YEARS",
+      "#RISE",
+      "#TREE"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Rinse clean",
+          "answer": "WASH",
+          "row": 0,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Lower singing voice",
+          "answer": "ALTO",
+          "row": 1,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Decade parts",
+          "answer": "YEARS",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Morning climb",
+          "answer": "RISE",
+          "row": 3,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 9,
+          "clue": "Maple or pine",
+          "answer": "TREE",
+          "row": 4,
+          "col": 1,
+          "length": 4
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Path forward",
+          "answer": "WAY",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 2,
+          "clue": "Wide awake",
+          "answer": "ALERT",
+          "row": 0,
+          "col": 1,
+          "length": 5
+        },
+        {
+          "number": 3,
+          "clue": "Step up",
+          "answer": "STAIR",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 4,
+          "clue": "Galloping friend",
+          "answer": "HORSE",
+          "row": 0,
+          "col": 3,
+          "length": 5
+        },
+        {
+          "number": 7,
+          "clue": "Catch sight of",
+          "answer": "SEE",
+          "row": 2,
+          "col": 4,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-05",
+    "index": 5,
+    "title": "Paper Trail",
+    "difficulty": "Medium",
+    "layout": "dstep_b",
+    "grid": [
+      "#SNUG",
+      "#COPE",
+      "WAIST",
+      "ELSE#",
+      "BEET#"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Warmly tucked in",
+          "answer": "SNUG",
+          "row": 0,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Handle stress well",
+          "answer": "COPE",
+          "row": 1,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Belt spot",
+          "answer": "WAIST",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 7,
+          "clue": "Otherwise",
+          "answer": "ELSE",
+          "row": 3,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 8,
+          "clue": "Ruby root veggie",
+          "answer": "BEET",
+          "row": 4,
+          "col": 0,
+          "length": 4
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Piano run",
+          "answer": "SCALE",
+          "row": 0,
+          "col": 1,
+          "length": 5
+        },
+        {
+          "number": 2,
+          "clue": "Background hum",
+          "answer": "NOISE",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 3,
+          "clue": "Surprise win",
+          "answer": "UPSET",
+          "row": 0,
+          "col": 3,
+          "length": 5
+        },
+        {
+          "number": 4,
+          "clue": "Obtain",
+          "answer": "GET",
+          "row": 0,
+          "col": 4,
+          "length": 3
+        },
+        {
+          "number": 6,
+          "clue": "Spider's creation",
+          "answer": "WEB",
+          "row": 2,
+          "col": 0,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-06",
+    "index": 6,
+    "title": "Soft Breeze",
+    "difficulty": "Hard",
+    "layout": "pin_corners",
+    "grid": [
+      "HOT##",
+      "AROMA",
+      "RADAR",
+      "PLANT",
+      "##YES"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Steaming warm",
+          "answer": "HOT",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Coffee scent",
+          "answer": "AROMA",
+          "row": 1,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 7,
+          "clue": "Storm tracker",
+          "answer": "RADAR",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Windowsill green",
+          "answer": "PLANT",
+          "row": 3,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 9,
+          "clue": "Affirmative word",
+          "answer": "YES",
+          "row": 4,
+          "col": 2,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Plucked string piece",
+          "answer": "HARP",
+          "row": 0,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 2,
+          "clue": "Spoken aloud",
+          "answer": "ORAL",
+          "row": 0,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Right now's date",
+          "answer": "TODAY",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 5,
+          "clue": "Lion's halo",
+          "answer": "MANE",
+          "row": 1,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Creative pursuits",
+          "answer": "ARTS",
+          "row": 1,
+          "col": 4,
+          "length": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-07",
+    "index": 7,
+    "title": "Still Water",
+    "difficulty": "Easy",
+    "layout": "pin_corners_b",
+    "grid": [
+      "##PEG",
+      "MORAL",
+      "ARISE",
+      "TASTE",
+      "ELM##"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Coat hook",
+          "answer": "PEG",
+          "row": 0,
+          "col": 2,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Fable lesson",
+          "answer": "MORAL",
+          "row": 1,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 6,
+          "clue": "Stand up",
+          "answer": "ARISE",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 7,
+          "clue": "Flavor check",
+          "answer": "TASTE",
+          "row": 3,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Shade tree",
+          "answer": "ELM",
+          "row": 4,
+          "col": 0,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Rainbow glass",
+          "answer": "PRISM",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 2,
+          "clue": "Sunrise direction",
+          "answer": "EAST",
+          "row": 0,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Cheerful joy",
+          "answer": "GLEE",
+          "row": 0,
+          "col": 4,
+          "length": 4
+        },
+        {
+          "number": 4,
+          "clue": "Chess finale partner",
+          "answer": "MATE",
+          "row": 1,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Spoken aloud",
+          "answer": "ORAL",
+          "row": 1,
+          "col": 1,
+          "length": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-08",
+    "index": 8,
+    "title": "Afternoon Tea",
+    "difficulty": "Medium",
+    "layout": "corners",
+    "grid": [
+      "#RAM#",
+      "CAMEL",
+      "APPLE",
+      "PILOT",
+      "#DEN#"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Mountain sheep",
+          "answer": "RAM",
+          "row": 0,
+          "col": 1,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Desert traveler",
+          "answer": "CAMEL",
+          "row": 1,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 6,
+          "clue": "Orchard crunch",
+          "answer": "APPLE",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 7,
+          "clue": "Cockpit captain",
+          "answer": "PILOT",
+          "row": 3,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Cozy home study",
+          "answer": "DEN",
+          "row": 4,
+          "col": 1,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Swift flow",
+          "answer": "RAPID",
+          "row": 0,
+          "col": 1,
+          "length": 5
+        },
+        {
+          "number": 2,
+          "clue": "More than enough",
+          "answer": "AMPLE",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 3,
+          "clue": "Summer slice",
+          "answer": "MELON",
+          "row": 0,
+          "col": 3,
+          "length": 5
+        },
+        {
+          "number": 4,
+          "clue": "Bottle topper",
+          "answer": "CAP",
+          "row": 1,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 5,
+          "clue": "Allow",
+          "answer": "LET",
+          "row": 1,
+          "col": 4,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-09",
+    "index": 9,
+    "title": "Clear Mind",
+    "difficulty": "Easy",
+    "layout": "stairs_a",
+    "grid": [
+      "OLD##",
+      "ROOF#",
+      "BONUS",
+      "#PUMP",
+      "##TEA"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Well-aged",
+          "answer": "OLD",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "House top",
+          "answer": "ROOF",
+          "row": 1,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Extra perk",
+          "answer": "BONUS",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Air filler",
+          "answer": "PUMP",
+          "row": 3,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 9,
+          "clue": "Steeped drink",
+          "answer": "TEA",
+          "row": 4,
+          "col": 2,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Glowing sphere",
+          "answer": "ORB",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 2,
+          "clue": "Circular path",
+          "answer": "LOOP",
+          "row": 0,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Glazed ring",
+          "answer": "DONUT",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 5,
+          "clue": "Vapor puff",
+          "answer": "FUME",
+          "row": 1,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 7,
+          "clue": "Relaxation retreat",
+          "answer": "SPA",
+          "row": 2,
+          "col": 4,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-10",
+    "index": 10,
+    "title": "Sunlit Path",
+    "difficulty": "Medium",
+    "layout": "stairs_b",
+    "grid": [
+      "##PUP",
+      "#RIPE",
+      "SALON",
+      "ICON#",
+      "PET##"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Young dog",
+          "answer": "PUP",
+          "row": 0,
+          "col": 2,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Ready to pick",
+          "answer": "RIPE",
+          "row": 1,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Hair studio",
+          "answer": "SALON",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 6,
+          "clue": "Tiny app symbol",
+          "answer": "ICON",
+          "row": 3,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 7,
+          "clue": "Home companion",
+          "answer": "PET",
+          "row": 4,
+          "col": 0,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Cockpit captain",
+          "answer": "PILOT",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 2,
+          "clue": "Resting atop",
+          "answer": "UPON",
+          "row": 0,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Ink writer",
+          "answer": "PEN",
+          "row": 0,
+          "col": 4,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Speed contest",
+          "answer": "RACE",
+          "row": 1,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Small drink",
+          "answer": "SIP",
+          "row": 2,
+          "col": 0,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-11",
+    "index": 11,
+    "title": "Window Seat",
+    "difficulty": "Hard",
+    "layout": "dstep_a",
+    "grid": [
+      "ODDS#",
+      "DRAW#",
+      "DENIM",
+      "#ACRE",
+      "#MELT"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Winning chances",
+          "answer": "ODDS",
+          "row": 0,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Sketch with pencil",
+          "answer": "DRAW",
+          "row": 1,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Jeans fabric",
+          "answer": "DENIM",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Land measure",
+          "answer": "ACRE",
+          "row": 3,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 9,
+          "clue": "Turn to liquid",
+          "answer": "MELT",
+          "row": 4,
+          "col": 1,
+          "length": 4
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Unusual or uneven",
+          "answer": "ODD",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 2,
+          "clue": "Sleep story",
+          "answer": "DREAM",
+          "row": 0,
+          "col": 1,
+          "length": 5
+        },
+        {
+          "number": 3,
+          "clue": "Move to music",
+          "answer": "DANCE",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 4,
+          "clue": "Soft-serve twist",
+          "answer": "SWIRL",
+          "row": 0,
+          "col": 3,
+          "length": 5
+        },
+        {
+          "number": 7,
+          "clue": "Crossed paths with",
+          "answer": "MET",
+          "row": 2,
+          "col": 4,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-12",
+    "index": 12,
+    "title": "Golden Hour",
+    "difficulty": "Easy",
+    "layout": "dstep_b",
+    "grid": [
+      "#THAW",
+      "#HOLE",
+      "COMET",
+      "USER#",
+      "BEST#"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Spring melt",
+          "answer": "THAW",
+          "row": 0,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Golf cup",
+          "answer": "HOLE",
+          "row": 1,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Tailed sky visitor",
+          "answer": "COMET",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 7,
+          "clue": "App player",
+          "answer": "USER",
+          "row": 3,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 8,
+          "clue": "Top of the class",
+          "answer": "BEST",
+          "row": 4,
+          "col": 0,
+          "length": 4
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Distant items",
+          "answer": "THOSE",
+          "row": 0,
+          "col": 1,
+          "length": 5
+        },
+        {
+          "number": 2,
+          "clue": "Cozy dwellings",
+          "answer": "HOMES",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 3,
+          "clue": "Wide awake",
+          "answer": "ALERT",
+          "row": 0,
+          "col": 3,
+          "length": 5
+        },
+        {
+          "number": 4,
+          "clue": "Freshly rained on",
+          "answer": "WET",
+          "row": 0,
+          "col": 4,
+          "length": 3
+        },
+        {
+          "number": 6,
+          "clue": "Young bear",
+          "answer": "CUB",
+          "row": 2,
+          "col": 0,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-13",
+    "index": 13,
+    "title": "Pocket Notes",
+    "difficulty": "Medium",
+    "layout": "pin_corners",
+    "grid": [
+      "OWL##",
+      "REIGN",
+      "CANOE",
+      "ARENA",
+      "##NET"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Nocturnal hooter",
+          "answer": "OWL",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Royal era",
+          "answer": "REIGN",
+          "row": 1,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 7,
+          "clue": "Paddled boat",
+          "answer": "CANOE",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Sports bowl",
+          "answer": "ARENA",
+          "row": 3,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 9,
+          "clue": "Tennis court divider",
+          "answer": "NET",
+          "row": 4,
+          "col": 2,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Ocean black-and-white",
+          "answer": "ORCA",
+          "row": 0,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 2,
+          "clue": "Put on clothes",
+          "answer": "WEAR",
+          "row": 0,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Breezy fabric",
+          "answer": "LINEN",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 5,
+          "clue": "No longer here",
+          "answer": "GONE",
+          "row": 1,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Tidy and crisp",
+          "answer": "NEAT",
+          "row": 1,
+          "col": 4,
+          "length": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-14",
+    "index": 14,
+    "title": "Gentle Flow",
+    "difficulty": "Easy",
+    "layout": "pin_corners_b",
+    "grid": [
+      "##MUD",
+      "ADORE",
+      "LEDGE",
+      "SLEEP",
+      "OIL##"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Wet trail dirt",
+          "answer": "MUD",
+          "row": 0,
+          "col": 2,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Cherish deeply",
+          "answer": "ADORE",
+          "row": 1,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 6,
+          "clue": "Window shelf",
+          "answer": "LEDGE",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 7,
+          "clue": "Restful night",
+          "answer": "SLEEP",
+          "row": 3,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Cooking drizzle",
+          "answer": "OIL",
+          "row": 4,
+          "col": 0,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Display scale",
+          "answer": "MODEL",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 2,
+          "clue": "Gentle push",
+          "answer": "URGE",
+          "row": 0,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Far below surface",
+          "answer": "DEEP",
+          "row": 0,
+          "col": 4,
+          "length": 4
+        },
+        {
+          "number": 4,
+          "clue": "In addition",
+          "answer": "ALSO",
+          "row": 1,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Sandwich shop",
+          "answer": "DELI",
+          "row": 1,
+          "col": 1,
+          "length": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-15",
+    "index": 15,
+    "title": "Warm Mug",
+    "difficulty": "Medium",
+    "layout": "stairs_a",
+    "grid": [
+      "ONE##",
+      "WENT#",
+      "EXTRA",
+      "#TEAL",
+      "##RYE"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Single unit",
+          "answer": "ONE",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Headed off",
+          "answer": "WENT",
+          "row": 1,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Bonus portion",
+          "answer": "EXTRA",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Blue-green hue",
+          "answer": "TEAL",
+          "row": 3,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 9,
+          "clue": "Deli bread grain",
+          "answer": "RYE",
+          "row": 4,
+          "col": 2,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Have a tab",
+          "answer": "OWE",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 2,
+          "clue": "Coming up after",
+          "answer": "NEXT",
+          "row": 0,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Step inside",
+          "answer": "ENTER",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 5,
+          "clue": "Breakfast carrier",
+          "answer": "TRAY",
+          "row": 1,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 7,
+          "clue": "Pub pint",
+          "answer": "ALE",
+          "row": 2,
+          "col": 4,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-16",
+    "index": 16,
+    "title": "Open Book",
+    "difficulty": "Hard",
+    "layout": "stairs_a",
+    "grid": [
+      "ROB##",
+      "ARID#",
+      "NASAL",
+      "#LORE",
+      "##NET"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Take unfairly",
+          "answer": "ROB",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Desert dry",
+          "answer": "ARID",
+          "row": 1,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Nose-related",
+          "answer": "NASAL",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Traditional stories",
+          "answer": "LORE",
+          "row": 3,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 9,
+          "clue": "Tennis court divider",
+          "answer": "NET",
+          "row": 4,
+          "col": 2,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Sprinted away",
+          "answer": "RAN",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 2,
+          "clue": "Spoken aloud",
+          "answer": "ORAL",
+          "row": 0,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Plains giant",
+          "answer": "BISON",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 5,
+          "clue": "Bold challenge",
+          "answer": "DARE",
+          "row": 1,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 7,
+          "clue": "Allow",
+          "answer": "LET",
+          "row": 2,
+          "col": 4,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-17",
+    "index": 17,
+    "title": "Sidewalk Stroll",
+    "difficulty": "Easy",
+    "layout": "stairs_b",
+    "grid": [
+      "##RUN",
+      "#TONE",
+      "HABIT",
+      "OMIT#",
+      "TEN##"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Jog or sprint",
+          "answer": "RUN",
+          "row": 0,
+          "col": 2,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Gentle chime",
+          "answer": "TONE",
+          "row": 1,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Daily routine",
+          "answer": "HABIT",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 6,
+          "clue": "Leave out",
+          "answer": "OMIT",
+          "row": 3,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 7,
+          "clue": "Perfect score",
+          "answer": "TEN",
+          "row": 4,
+          "col": 0,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Spring redbreast",
+          "answer": "ROBIN",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 2,
+          "clue": "Single measure",
+          "answer": "UNIT",
+          "row": 0,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Tennis court divider",
+          "answer": "NET",
+          "row": 0,
+          "col": 4,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Gentle and calm",
+          "answer": "TAME",
+          "row": 1,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Steaming warm",
+          "answer": "HOT",
+          "row": 2,
+          "col": 0,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-18",
+    "index": 18,
+    "title": "Cozy Corner",
+    "difficulty": "Medium",
+    "layout": "dstep_a",
+    "grid": [
+      "RASH#",
+      "ORCA#",
+      "DRESS",
+      "#ONTO",
+      "#WEED"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Hasty move",
+          "answer": "RASH",
+          "row": 0,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Ocean black-and-white",
+          "answer": "ORCA",
+          "row": 1,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Evening attire",
+          "answer": "DRESS",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Moving atop",
+          "answer": "ONTO",
+          "row": 3,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 9,
+          "clue": "Garden intruder",
+          "answer": "WEED",
+          "row": 4,
+          "col": 1,
+          "length": 4
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Fishing pole",
+          "answer": "ROD",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 2,
+          "clue": "Direction pointer",
+          "answer": "ARROW",
+          "row": 0,
+          "col": 1,
+          "length": 5
+        },
+        {
+          "number": 3,
+          "clue": "Play segment",
+          "answer": "SCENE",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 4,
+          "clue": "Quick rush",
+          "answer": "HASTE",
+          "row": 0,
+          "col": 3,
+          "length": 5
+        },
+        {
+          "number": 7,
+          "clue": "Lawn turf",
+          "answer": "SOD",
+          "row": 2,
+          "col": 4,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-19",
+    "index": 19,
+    "title": "Deep Breath",
+    "difficulty": "Easy",
+    "layout": "dstep_b",
+    "grid": [
+      "#CHEF",
+      "#LAVA",
+      "LOVER",
+      "OVEN#",
+      "WENT#"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Kitchen lead",
+          "answer": "CHEF",
+          "row": 0,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Volcano flow",
+          "answer": "LAVA",
+          "row": 1,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Devoted fan",
+          "answer": "LOVER",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 7,
+          "clue": "Warm baker",
+          "answer": "OVEN",
+          "row": 3,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 8,
+          "clue": "Headed off",
+          "answer": "WENT",
+          "row": 4,
+          "col": 0,
+          "length": 4
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Warm spice bud",
+          "answer": "CLOVE",
+          "row": 0,
+          "col": 1,
+          "length": 5
+        },
+        {
+          "number": 2,
+          "clue": "Peaceful shelter",
+          "answer": "HAVEN",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 3,
+          "clue": "Calendar highlight",
+          "answer": "EVENT",
+          "row": 0,
+          "col": 3,
+          "length": 5
+        },
+        {
+          "number": 4,
+          "clue": "A long way off",
+          "answer": "FAR",
+          "row": 0,
+          "col": 4,
+          "length": 3
+        },
+        {
+          "number": 6,
+          "clue": "Near the floor",
+          "answer": "LOW",
+          "row": 2,
+          "col": 0,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-20",
+    "index": 20,
+    "title": "Easy Rhythm",
+    "difficulty": "Medium",
+    "layout": "pin_corners",
+    "grid": [
+      "WAS##",
+      "ALTER",
+      "STALE",
+      "HORSE",
+      "##EEL"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Used to be",
+          "answer": "WAS",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Tweak a hem",
+          "answer": "ALTER",
+          "row": 1,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 7,
+          "clue": "Past fresh",
+          "answer": "STALE",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Galloping friend",
+          "answer": "HORSE",
+          "row": 3,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 9,
+          "clue": "Ribbon-like fish",
+          "answer": "EEL",
+          "row": 4,
+          "col": 2,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Rinse clean",
+          "answer": "WASH",
+          "row": 0,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 2,
+          "clue": "Lower singing voice",
+          "answer": "ALTO",
+          "row": 0,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Long gaze",
+          "answer": "STARE",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 5,
+          "clue": "Otherwise",
+          "answer": "ELSE",
+          "row": 1,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Fishing spool",
+          "answer": "REEL",
+          "row": 1,
+          "col": 4,
+          "length": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-21",
+    "index": 21,
+    "title": "Cloud Drift",
+    "difficulty": "Hard",
+    "layout": "pin_corners_b",
+    "grid": [
+      "##SUN",
+      "SCOPE",
+      "ALLOW",
+      "GAINS",
+      "ADD##"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Daytime star",
+          "answer": "SUN",
+          "row": 0,
+          "col": 2,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Full view",
+          "answer": "SCOPE",
+          "row": 1,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 6,
+          "clue": "Permit",
+          "answer": "ALLOW",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 7,
+          "clue": "Steps forward",
+          "answer": "GAINS",
+          "row": 3,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Sum up",
+          "answer": "ADD",
+          "row": 4,
+          "col": 0,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Firm and steady",
+          "answer": "SOLID",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 2,
+          "clue": "Resting atop",
+          "answer": "UPON",
+          "row": 0,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Daily updates",
+          "answer": "NEWS",
+          "row": 0,
+          "col": 4,
+          "length": 4
+        },
+        {
+          "number": 4,
+          "clue": "Long adventure",
+          "answer": "SAGA",
+          "row": 1,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Dressed in",
+          "answer": "CLAD",
+          "row": 1,
+          "col": 1,
+          "length": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-22",
+    "index": 22,
+    "title": "Garden Gate",
+    "difficulty": "Easy",
+    "layout": "stairs_a",
+    "grid": [
+      "KID##",
+      "EDIT#",
+      "YEARS",
+      "#AREA",
+      "##YET"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Young goat",
+          "answer": "KID",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Polish text",
+          "answer": "EDIT",
+          "row": 1,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Decade parts",
+          "answer": "YEARS",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Region or zone",
+          "answer": "AREA",
+          "row": 3,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 9,
+          "clue": "Up until now",
+          "answer": "YET",
+          "row": 4,
+          "col": 2,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Door unlocker",
+          "answer": "KEY",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 2,
+          "clue": "Spark of thought",
+          "answer": "IDEA",
+          "row": 0,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Daily journal",
+          "answer": "DIARY",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 5,
+          "clue": "Maple or pine",
+          "answer": "TREE",
+          "row": 1,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 7,
+          "clue": "Took a chair",
+          "answer": "SAT",
+          "row": 2,
+          "col": 4,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-23",
+    "index": 23,
+    "title": "Evening Glow",
+    "difficulty": "Medium",
+    "layout": "stairs_a",
+    "grid": [
+      "EAR##",
+      "EVER#",
+      "LILAC",
+      "#DATA",
+      "##YET"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Sound receiver",
+          "answer": "EAR",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "At any time",
+          "answer": "EVER",
+          "row": 1,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Soft spring flower",
+          "answer": "LILAC",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Measured facts",
+          "answer": "DATA",
+          "row": 3,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 9,
+          "clue": "Up until now",
+          "answer": "YET",
+          "row": 4,
+          "col": 2,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Ribbon-like fish",
+          "answer": "EEL",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 2,
+          "clue": "Keenly enthusiastic",
+          "answer": "AVID",
+          "row": 0,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Team race",
+          "answer": "RELAY",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 5,
+          "clue": "Score or pace",
+          "answer": "RATE",
+          "row": 1,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 7,
+          "clue": "Purring pet",
+          "answer": "CAT",
+          "row": 2,
+          "col": 4,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-24",
+    "index": 24,
+    "title": "Small Wins",
+    "difficulty": "Easy",
+    "layout": "stairs_b",
+    "grid": [
+      "##NOW",
+      "#SODA",
+      "SAVOR",
+      "EVER#",
+      "EEL##"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "At this moment",
+          "answer": "NOW",
+          "row": 0,
+          "col": 2,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Bubbly drink",
+          "answer": "SODA",
+          "row": 1,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Enjoy slowly",
+          "answer": "SAVOR",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 6,
+          "clue": "At any time",
+          "answer": "EVER",
+          "row": 3,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 7,
+          "clue": "Ribbon-like fish",
+          "answer": "EEL",
+          "row": 4,
+          "col": 0,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Long story book",
+          "answer": "NOVEL",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 2,
+          "clue": "Noticeable scent",
+          "answer": "ODOR",
+          "row": 0,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Card game classic",
+          "answer": "WAR",
+          "row": 0,
+          "col": 4,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Store progress",
+          "answer": "SAVE",
+          "row": 1,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Catch sight of",
+          "answer": "SEE",
+          "row": 2,
+          "col": 0,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-25",
+    "index": 25,
+    "title": "Crisp Start",
+    "difficulty": "Medium",
+    "layout": "dstep_a",
+    "grid": [
+      "MAST#",
+      "ORCA#",
+      "PRESS",
+      "#ONTO",
+      "#WEEP"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Sail pole",
+          "answer": "MAST",
+          "row": 0,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Ocean black-and-white",
+          "answer": "ORCA",
+          "row": 1,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Tap a button",
+          "answer": "PRESS",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Moving atop",
+          "answer": "ONTO",
+          "row": 3,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 9,
+          "clue": "Shed quiet tears",
+          "answer": "WEEP",
+          "row": 4,
+          "col": 1,
+          "length": 4
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Floor cleaner",
+          "answer": "MOP",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 2,
+          "clue": "Direction pointer",
+          "answer": "ARROW",
+          "row": 0,
+          "col": 1,
+          "length": 5
+        },
+        {
+          "number": 3,
+          "clue": "Play segment",
+          "answer": "SCENE",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 4,
+          "clue": "Flavor check",
+          "answer": "TASTE",
+          "row": 0,
+          "col": 3,
+          "length": 5
+        },
+        {
+          "number": 7,
+          "clue": "Soak up gravy",
+          "answer": "SOP",
+          "row": 2,
+          "col": 4,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-26",
+    "index": 26,
+    "title": "Sunday Sketch",
+    "difficulty": "Hard",
+    "layout": "dstep_b",
+    "grid": [
+      "#SOAP",
+      "#TUBE",
+      "SATIN",
+      "AGED#",
+      "WERE#"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Hand wash bar",
+          "answer": "SOAP",
+          "row": 0,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Subway line",
+          "answer": "TUBE",
+          "row": 1,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Smooth sheen cloth",
+          "answer": "SATIN",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 7,
+          "clue": "Matured like cheese",
+          "answer": "AGED",
+          "row": 3,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 8,
+          "clue": "Past plural form",
+          "answer": "WERE",
+          "row": 4,
+          "col": 0,
+          "length": 4
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Play floor",
+          "answer": "STAGE",
+          "row": 0,
+          "col": 1,
+          "length": 5
+        },
+        {
+          "number": 2,
+          "clue": "Exterior rim",
+          "answer": "OUTER",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 3,
+          "clue": "Follow patiently",
+          "answer": "ABIDE",
+          "row": 0,
+          "col": 3,
+          "length": 5
+        },
+        {
+          "number": 4,
+          "clue": "Ink writer",
+          "answer": "PEN",
+          "row": 0,
+          "col": 4,
+          "length": 3
+        },
+        {
+          "number": 6,
+          "clue": "Carpentry blade",
+          "answer": "SAW",
+          "row": 2,
+          "col": 0,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-27",
+    "index": 27,
+    "title": "Fresh Page",
+    "difficulty": "Easy",
+    "layout": "pin_corners",
+    "grid": [
+      "OPT##",
+      "ALIGN",
+      "RETRO",
+      "SALAD",
+      "##EYE"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Choose",
+          "answer": "OPT",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Line up neatly",
+          "answer": "ALIGN",
+          "row": 1,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 7,
+          "clue": "Classic throwback",
+          "answer": "RETRO",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Crisp bowl",
+          "answer": "SALAD",
+          "row": 3,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 9,
+          "clue": "Needle hole",
+          "answer": "EYE",
+          "row": 4,
+          "col": 2,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Rowing pair",
+          "answer": "OARS",
+          "row": 0,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 2,
+          "clue": "Earnest request",
+          "answer": "PLEA",
+          "row": 0,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Puzzle name",
+          "answer": "TITLE",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 5,
+          "clue": "Cloudy neutral hue",
+          "answer": "GRAY",
+          "row": 1,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Network point",
+          "answer": "NODE",
+          "row": 1,
+          "col": 4,
+          "length": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-28",
+    "index": 28,
+    "title": "Harbor View",
+    "difficulty": "Medium",
+    "layout": "pin_corners_b",
+    "grid": [
+      "##BEE",
+      "LLAMA",
+      "OASIS",
+      "UNITY",
+      "DEN##"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Honey maker",
+          "answer": "BEE",
+          "row": 0,
+          "col": 2,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Woolly Andean pal",
+          "answer": "LLAMA",
+          "row": 1,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 6,
+          "clue": "Calm desert spot",
+          "answer": "OASIS",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 7,
+          "clue": "Harmony",
+          "answer": "UNITY",
+          "row": 3,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Cozy home study",
+          "answer": "DEN",
+          "row": 4,
+          "col": 0,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Wash bowl",
+          "answer": "BASIN",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 2,
+          "clue": "Give off light",
+          "answer": "EMIT",
+          "row": 0,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Gentle difficulty",
+          "answer": "EASY",
+          "row": 0,
+          "col": 4,
+          "length": 4
+        },
+        {
+          "number": 4,
+          "clue": "High volume",
+          "answer": "LOUD",
+          "row": 1,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 5,
+          "clue": "Bowling alley strip",
+          "answer": "LANE",
+          "row": 1,
+          "col": 1,
+          "length": 4
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-29",
+    "index": 29,
+    "title": "Forest Walk",
+    "difficulty": "Easy",
+    "layout": "stairs_a",
+    "grid": [
+      "CAB##",
+      "ORAL#",
+      "BISON",
+      "#DINE",
+      "##LET"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Hailed ride",
+          "answer": "CAB",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Spoken aloud",
+          "answer": "ORAL",
+          "row": 1,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Plains giant",
+          "answer": "BISON",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Eat dinner out",
+          "answer": "DINE",
+          "row": 3,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 9,
+          "clue": "Allow",
+          "answer": "LET",
+          "row": 4,
+          "col": 2,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Corn center",
+          "answer": "COB",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 2,
+          "clue": "Desert dry",
+          "answer": "ARID",
+          "row": 0,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Pesto herb",
+          "answer": "BASIL",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 5,
+          "clue": "Solo traveler",
+          "answer": "LONE",
+          "row": 1,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 7,
+          "clue": "Tennis court divider",
+          "answer": "NET",
+          "row": 2,
+          "col": 4,
+          "length": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "mini-30",
+    "index": 30,
+    "title": "Night Calm",
+    "difficulty": "Hard",
+    "layout": "stairs_a",
+    "grid": [
+      "RIP##",
+      "EDIT#",
+      "DENIM",
+      "#ACRE",
+      "##HEN"
+    ],
+    "clues": {
+      "across": [
+        {
+          "number": 1,
+          "clue": "Tear along a seam",
+          "answer": "RIP",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 4,
+          "clue": "Polish text",
+          "answer": "EDIT",
+          "row": 1,
+          "col": 0,
+          "length": 4
+        },
+        {
+          "number": 6,
+          "clue": "Jeans fabric",
+          "answer": "DENIM",
+          "row": 2,
+          "col": 0,
+          "length": 5
+        },
+        {
+          "number": 8,
+          "clue": "Land measure",
+          "answer": "ACRE",
+          "row": 3,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 9,
+          "clue": "Farm layer",
+          "answer": "HEN",
+          "row": 4,
+          "col": 2,
+          "length": 3
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "clue": "Ripe cherry hue",
+          "answer": "RED",
+          "row": 0,
+          "col": 0,
+          "length": 3
+        },
+        {
+          "number": 2,
+          "clue": "Spark of thought",
+          "answer": "IDEA",
+          "row": 0,
+          "col": 1,
+          "length": 4
+        },
+        {
+          "number": 3,
+          "clue": "Tiny sprinkle",
+          "answer": "PINCH",
+          "row": 0,
+          "col": 2,
+          "length": 5
+        },
+        {
+          "number": 5,
+          "clue": "Car wheel rubber",
+          "answer": "TIRE",
+          "row": 1,
+          "col": 3,
+          "length": 4
+        },
+        {
+          "number": 7,
+          "clue": "Gentlemen",
+          "answer": "MEN",
+          "row": 2,
+          "col": 4,
+          "length": 3
+        }
+      ]
+    }
+  }
+]
