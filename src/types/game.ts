@@ -8,16 +8,22 @@ export type Screen =
   | { view: 'block-puzzle' }
   | { view: 'bubble-shooter' }
   | { view: '2048' }
-  | { view: 'word-search'; themeId?: string; isDaily?: boolean };
+  | { view: 'word-search'; themeId?: string; isDaily?: boolean }
+  | { view: 'word-search-archive' }
+  | { view: 'nonogram'; size?: NonogramSize; dateKey?: string }
+  | { view: 'minesweeper'; difficulty?: MinesweeperDifficulty };
 
 export interface AppSettings {
   theme: ThemeMode;
   audioEnabled: boolean;
   hapticsEnabled: boolean;
+  colorblindSymbols?: boolean;
+  sudokuRelaxed?: boolean;
+  reminderEnabled?: boolean;
+  reminderTime?: string; // "HH:MM"
 }
 
 export type ClueDirection = 'across' | 'down';
-
 export type PuzzleDifficulty = 'Easy' | 'Medium' | 'Hard';
 
 export interface CrosswordClue {
@@ -96,7 +102,7 @@ export interface SudokuProgress {
   dateKey: string;
   difficulty: SudokuDifficulty;
   board: number[][];
-  notes: number[][][]; // 9x9 array of sorted candidate digits
+  notes: number[][][];
   elapsedSeconds: number;
   completed: boolean;
   completedAt?: number;
@@ -115,19 +121,28 @@ export type BlockColorId = 'sage' | 'slate' | 'amber' | 'terracotta' | 'teal' | 
 
 export interface BlockPiece {
   id: string;
-  shape: Array<[number, number]>; // [row, col] offsets normalized from (0,0)
+  shape: Array<[number, number]>;
   rows: number;
   cols: number;
   color: BlockColorId;
 }
 
+export interface BlockSnapshot {
+  board: Array<Array<BlockColorId | null>>;
+  tray: Array<BlockPiece | null>;
+  score: number;
+  combo: number;
+  linesCleared: number;
+}
+
 export interface BlockPuzzleProgress {
-  board: Array<Array<BlockColorId | null>>; // 8x8
-  tray: Array<BlockPiece | null>; // 3 slots
+  board: Array<Array<BlockColorId | null>>;
+  tray: Array<BlockPiece | null>;
   score: number;
   combo: number;
   linesCleared: number;
   gameOver: boolean;
+  lastSnapshot?: BlockSnapshot | null;
 }
 
 export interface BlockPuzzleStats {
@@ -157,13 +172,15 @@ export interface BubbleShooterStats {
 
 /* ---------- 2048 (Wave 3) ---------- */
 export type MoveDirection = 'up' | 'down' | 'left' | 'right';
+export type Grid2048Size = 4 | 5;
 
 export interface Game2048Snapshot {
-  board: number[][]; // 4x4 (0 = empty)
+  board: number[][];
   score: number;
 }
 
 export interface Game2048Progress {
+  size?: Grid2048Size;
   board: number[][];
   score: number;
   history: Game2048Snapshot[];
@@ -176,6 +193,7 @@ export interface Game2048Stats {
   bestScore: number;
   highestTile: number;
   totalWins: number;
+  bestScore5x5?: number;
 }
 
 /* ---------- Word Search (Wave 3) ---------- */
@@ -214,4 +232,59 @@ export interface WordSearchStats extends StreakStats {
   bestTimeSeconds: number | null;
 }
 
+/* ---------- Nonogram / Picross (Wave 4) ---------- */
+export type NonogramSize = 5 | 10;
+export type NonogramCellState = 0 | 1 | 2; // 0 = empty, 1 = filled, 2 = marked X
 
+export interface NonogramPuzzle {
+  id: string;
+  title: string;
+  size: NonogramSize;
+  solution: number[][]; // 0 or 1
+  rowClues: number[][];
+  colClues: number[][];
+}
+
+export interface NonogramProgress {
+  puzzleKey: string;
+  size: NonogramSize;
+  board: NonogramCellState[][];
+  elapsedSeconds: number;
+  hintsUsed: number;
+  completed: boolean;
+  isDaily: boolean;
+  dateKey?: string;
+}
+
+export interface NonogramStats extends StreakStats {
+  totalSolved: number;
+  bestTimes: Partial<Record<NonogramSize, number>>;
+}
+
+/* ---------- No-Guess Minesweeper (Wave 4) ---------- */
+export type MinesweeperDifficulty = 'easy' | 'medium';
+
+export interface MinesweeperCell {
+  mine: boolean;
+  adjacent: number;
+  revealed: boolean;
+  flagged: boolean;
+}
+
+export interface MinesweeperProgress {
+  difficulty: MinesweeperDifficulty;
+  rows: number;
+  cols: number;
+  mines: number;
+  grid: MinesweeperCell[][];
+  initialized: boolean;
+  elapsedSeconds: number;
+  won: boolean;
+  lost: boolean;
+}
+
+export interface MinesweeperStats {
+  totalWins: number;
+  totalGames: number;
+  bestTimes: Partial<Record<MinesweeperDifficulty, number>>;
+}

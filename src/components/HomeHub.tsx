@@ -1,6 +1,7 @@
 import {
   Archive,
   BarChart3,
+  Bomb,
   CheckCircle2,
   Circle,
   Clock,
@@ -8,6 +9,7 @@ import {
   Grid2X2,
   Grid3X3,
   LayoutGrid,
+  Paintbrush,
   Play,
   Search,
   Vibrate,
@@ -18,6 +20,7 @@ import { useState } from 'react';
 import { getDailyCrossword } from '../lib/crossword';
 import { formatDateDisplay, formatDuration } from '../lib/date';
 import { feedback } from '../lib/feedback';
+import { getDailyNonogram } from '../lib/nonogram';
 import {
   getActiveStreak,
   load2048Progress,
@@ -29,6 +32,10 @@ import {
   loadCombinedStreak,
   loadCrosswordProgress,
   loadCrosswordStats,
+  loadMinesweeperProgress,
+  loadMinesweeperStats,
+  loadNonogramProgress,
+  loadNonogramStats,
   loadSudokuProgress,
   loadSudokuStats,
   loadWordSearchProgress,
@@ -47,6 +54,7 @@ interface HomeHubProps {
   onToggleTheme: () => void;
   onToggleAudio: () => void;
   onToggleHaptics: () => void;
+  onUpdateSettings: (patch: Partial<AppSettings>) => void;
 }
 
 export function HomeHub({
@@ -56,6 +64,7 @@ export function HomeHub({
   onToggleTheme,
   onToggleAudio,
   onToggleHaptics,
+  onUpdateSettings,
 }: HomeHubProps) {
   const [sudokuDiff, setSudokuDiff] = useState<SudokuDifficulty>('easy');
   const [showStats, setShowStats] = useState(false);
@@ -85,6 +94,13 @@ export function HomeHub({
   const wsDoneToday = wsStats.completedDates.includes(todayKey) || Boolean(wsProg?.completed && wsProg.dateKey === todayKey);
   const wsInProgress = Boolean(wsProg && !wsProg.completed && wsProg.foundWords.length > 0);
 
+  const dailyNg = getDailyNonogram(todayKey, 5);
+  const ngProg = loadNonogramProgress(`daily-${todayKey}-5`);
+  const ngStats = loadNonogramStats();
+  const ngStreak = getActiveStreak(ngStats, todayKey);
+  const ngDoneToday = ngStats.completedDates.includes(todayKey) || Boolean(ngProg?.completed);
+  const ngInProgress = Boolean(ngProg && !ngProg.completed && ngProg.board.flat().some((v) => v !== 0));
+
   const blockStats = loadBlockStats();
   const blockProg = loadBlockProgress();
   const blockInProgress = Boolean(blockProg && !blockProg.gameOver && blockProg.score > 0);
@@ -94,12 +110,17 @@ export function HomeHub({
   const bubbleInProgress = Boolean(bubbleProg && !bubbleProg.gameOver && bubbleProg.score > 0);
 
   const g2048Stats = load2048Stats();
-  const g2048Prog = load2048Progress();
+  const g2048Prog = load2048Progress(4);
   const g2048InProgress = Boolean(g2048Prog && !g2048Prog.gameOver && g2048Prog.score > 0);
 
+  const msStats = loadMinesweeperStats();
+  const msProg = loadMinesweeperProgress();
+  const msInProgress = Boolean(msProg && msProg.initialized && !msProg.won && !msProg.lost);
+
   const combined = loadCombinedStreak(todayKey);
-  const dailyTotal = 3;
-  const dailyDoneCount = (cwDoneToday ? 1 : 0) + (suDoneToday ? 1 : 0) + (wsDoneToday ? 1 : 0);
+  const dailyTotal = 4;
+  const dailyDoneCount =
+    (cwDoneToday ? 1 : 0) + (suDoneToday ? 1 : 0) + (wsDoneToday ? 1 : 0) + (ngDoneToday ? 1 : 0);
   const bestSudokuTime =
     suStats.bestTimes[sudokuDiff] !== undefined ? formatDuration(suStats.bestTimes[sudokuDiff]!) : '—';
 
@@ -120,8 +141,8 @@ export function HomeHub({
               feedback('tap', 'light');
               setShowStats(true);
             }}
-            aria-label="Open stats and local data"
-            title="Stats & Data"
+            aria-label="Open stats and settings"
+            title="Stats & Settings"
           >
             <BarChart3 size={18} />
           </button>
@@ -170,24 +191,24 @@ export function HomeHub({
             </div>
             <div className="stat-cell">
               <span className="stat-value tabular">
-                {cwStats.totalSolved + suStats.totalSolved + wsStats.totalSolved}
+                {cwStats.totalSolved + suStats.totalSolved + wsStats.totalSolved + ngStats.totalSolved}
               </span>
               <span className="stat-label">Solved total</span>
             </div>
             <div className="stat-cell">
               <span className="stat-value tabular">
-                {Math.max(cwStreak, suStreak, wsStreak)}d
+                {Math.max(cwStreak, suStreak, wsStreak, ngStreak)}d
               </span>
               <span className="stat-label">Top game streak</span>
             </div>
           </div>
         </section>
 
-        {/* Daily Games */}
+        {/* Daily Games (4) */}
         <div className="section-header">
           <h3 className="section-title">Daily Games</h3>
           <span className="date-label" style={{ margin: 0 }}>
-            6 offline games
+            8 offline games
           </span>
         </div>
 
@@ -222,7 +243,7 @@ export function HomeHub({
                   ) : null}
                 </div>
                 <div className="game-desc">
-                  Today: <strong>{dailyCw.title}</strong> · {cwStreak}d streak · 30-puzzle pack
+                  Today: <strong>{dailyCw.title}</strong> · {cwStreak}d streak · 30 puzzles
                 </div>
               </div>
             </div>
@@ -324,7 +345,7 @@ export function HomeHub({
             </div>
           </article>
 
-          {/* Daily Word Search (Wave 3) */}
+          {/* Daily Word Search */}
           <article className="game-card">
             <div className="game-card-main">
               <div className="game-tile wordsearch" aria-hidden="true">
@@ -344,7 +365,7 @@ export function HomeHub({
                   ) : null}
                 </div>
                 <div className="game-desc">
-                  Today: <strong>{dailyWs.title}</strong> · {wsStreak}d streak · 14 calm themes
+                  Today: <strong>{dailyWs.title}</strong> · {wsStreak}d streak · 30 themes
                 </div>
               </div>
             </div>
@@ -361,11 +382,74 @@ export function HomeHub({
                 <Play size={16} fill="currentColor" />
                 {wsDoneToday ? 'Review Daily' : wsInProgress ? 'Resume Daily' : 'Play Daily'}
               </button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                id="btn-open-ws-archive"
+                onClick={() => {
+                  feedback('tap', 'light');
+                  onNavigate({ view: 'word-search-archive' });
+                }}
+              >
+                <Archive size={16} />
+                Themes
+              </button>
+            </div>
+          </article>
+
+          {/* Daily Nonogram (Wave 4) */}
+          <article className="game-card">
+            <div className="game-card-main">
+              <div className="game-tile nonogram" aria-hidden="true">
+                <Paintbrush size={24} strokeWidth={2.1} />
+              </div>
+              <div className="game-info">
+                <div className="game-title-row">
+                  <span className="game-title">Nonogram</span>
+                  {ngDoneToday ? (
+                    <span className="status-badge done">
+                      <CheckCircle2 size={11} /> Done
+                    </span>
+                  ) : ngInProgress ? (
+                    <span className="status-badge progress">
+                      <Clock size={11} /> {formatDuration(ngProg!.elapsedSeconds)}
+                    </span>
+                  ) : null}
+                </div>
+                <div className="game-desc">
+                  5×5 &amp; 10×10 logic art · {ngStreak}d streak · {ngDoneToday ? dailyNg.title : 'Mystery art'}
+                </div>
+              </div>
+            </div>
+            <div className="game-card-actions">
+              <button
+                type="button"
+                className="btn btn-amber"
+                id="btn-play-nonogram"
+                onClick={() => {
+                  feedback('tap', 'light');
+                  onNavigate({ view: 'nonogram', size: 5, dateKey: todayKey });
+                }}
+              >
+                <Play size={16} fill="currentColor" />
+                {ngDoneToday ? 'View 5×5' : ngInProgress ? 'Resume 5×5' : 'Play 5×5'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                id="btn-play-nonogram-10"
+                onClick={() => {
+                  feedback('tap', 'light');
+                  onNavigate({ view: 'nonogram', size: 10, dateKey: todayKey });
+                }}
+              >
+                10×10
+              </button>
             </div>
           </article>
         </section>
 
-        {/* Relaxed Endless Games (Waves 2 & 3) */}
+        {/* Relaxed Endless Games (4) */}
         <div className="section-header" style={{ marginTop: 4 }}>
           <h3 className="section-title">Relaxed Play</h3>
           <span className="date-label" style={{ margin: 0 }}>
@@ -396,7 +480,7 @@ export function HomeHub({
             <div>
               <div className="soon-title">Block Puzzle</div>
               <div className="wave2-desc">
-                8×8 placement · Best <strong className="tabular">{blockStats.bestScore}</strong>
+                8×8 + undo · Best <strong className="tabular">{blockStats.bestScore}</strong>
               </div>
             </div>
           </button>
@@ -423,7 +507,7 @@ export function HomeHub({
             <div>
               <div className="soon-title">Bubble Shooter</div>
               <div className="wave2-desc">
-                Pastel bursts · Best <strong className="tabular">{bubbleStats.bestScore}</strong>
+                Pastel pops · Best <strong className="tabular">{bubbleStats.bestScore}</strong>
               </div>
             </div>
           </button>
@@ -431,29 +515,53 @@ export function HomeHub({
           <button
             type="button"
             id="btn-play-2048"
-            className="wave2-card wave3-span"
+            className="wave2-card"
             onClick={() => {
               feedback('tap', 'light');
               onNavigate({ view: '2048' });
             }}
           >
-            <div className="wave3-wide-row">
-              <div className="game-tile g2048" style={{ width: 48, height: 48, borderRadius: 13 }} aria-hidden="true">
-                <Grid2X2 size={22} strokeWidth={2.2} />
+            <div className="wave2-card-top">
+              <div className="game-tile g2048" style={{ width: 44, height: 44, borderRadius: 12 }} aria-hidden="true">
+                <Grid2X2 size={21} strokeWidth={2.2} />
               </div>
-              <div className="game-info">
-                <div className="game-title-row">
-                  <span className="soon-title">2048 Merge</span>
-                  {g2048InProgress ? (
-                    <span className="status-badge progress tabular">{g2048Prog!.score}</span>
-                  ) : (
-                    <span className="status-badge done">Play</span>
-                  )}
-                </div>
-                <div className="wave2-desc">
-                  Calm 4×4 sliding merges with undo · Best <strong className="tabular">{g2048Stats.bestScore}</strong>
-                  {g2048Stats.highestTile > 0 ? ` · Peak ${g2048Stats.highestTile}` : ''}
-                </div>
+              {g2048InProgress ? (
+                <span className="status-badge progress tabular">{g2048Prog!.score}</span>
+              ) : (
+                <span className="status-badge done">Play</span>
+              )}
+            </div>
+            <div>
+              <div className="soon-title">2048 Merge</div>
+              <div className="wave2-desc">
+                4×4 / 5×5 · Best <strong className="tabular">{g2048Stats.bestScore}</strong>
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            id="btn-play-minesweeper"
+            className="wave2-card"
+            onClick={() => {
+              feedback('tap', 'light');
+              onNavigate({ view: 'minesweeper', difficulty: 'easy' });
+            }}
+          >
+            <div className="wave2-card-top">
+              <div className="game-tile mines" style={{ width: 44, height: 44, borderRadius: 12 }} aria-hidden="true">
+                <Bomb size={21} strokeWidth={2.1} />
+              </div>
+              {msInProgress ? (
+                <span className="status-badge progress">Resume</span>
+              ) : (
+                <span className="status-badge done">Play</span>
+              )}
+            </div>
+            <div>
+              <div className="soon-title">Minesweeper</div>
+              <div className="wave2-desc">
+                No-guess · <strong className="tabular">{msStats.totalWins}</strong> wins
               </div>
             </div>
           </button>
@@ -483,15 +591,17 @@ export function HomeHub({
               Haptics {settings.hapticsEnabled ? 'On' : 'Off'}
             </button>
           </div>
-          <span>v3.0 · Local only</span>
+          <span>v4.0 · Local only</span>
         </footer>
       </main>
 
       {showStats && (
         <StatsSheet
           todayKey={todayKey}
+          settings={settings}
+          onUpdateSettings={onUpdateSettings}
           onClose={() => setShowStats(false)}
-          onDataReset={() => setDataRev((r) => r + 1)}
+          onDataChanged={() => setDataRev((r) => r + 1)}
         />
       )}
     </>

@@ -9,12 +9,12 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'maskable-512x512.png'],
       manifest: {
         name: 'PauseGrid',
         short_name: 'PauseGrid',
-        description: 'Calm, offline-first daily puzzle hub with 5×5 Mini Crosswords and 9×9 Sudoku.',
+        description: 'Calm, offline-first game hub with 8 games: Crossword, Sudoku, Word Search, Nonogram, Block Puzzle, Bubble Shooter, 2048, and Minesweeper.',
         theme_color: '#F6F3EC',
         background_color: '#F6F3EC',
         display: 'standalone',
@@ -44,7 +44,6 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff2}'],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
-        skipWaiting: true,
       },
     }),
   ],

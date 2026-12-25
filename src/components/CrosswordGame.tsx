@@ -6,8 +6,10 @@ import {
   Clock,
   Delete,
   Eye,
+  List,
   RotateCcw,
   Sparkles,
+  X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTimer } from '../hooks/useTimer';
@@ -95,6 +97,7 @@ function CrosswordSession({
   const [showWinSheet, setShowWinSheet] = useState<boolean>(false);
   const [streakCount, setStreakCount] = useState<number>(() => getActiveStreak(loadCrosswordStats(), todayKey));
   const [popover, setPopover] = useState<'none' | 'check' | 'reveal'>('none');
+  const [showClueList, setShowClueList] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [lastPopKey, setLastPopKey] = useState<string>('');
 
@@ -485,6 +488,19 @@ function CrosswordSession({
             </span>
 
             <div className="cw-tools" ref={popRef}>
+              <button
+                type="button"
+                id="btn-cw-clue-list"
+                className="mini-action-btn"
+                onClick={() => {
+                  feedback('tap', 'light');
+                  setPopover('none');
+                  setShowClueList(true);
+                }}
+                aria-label="Open all clues"
+              >
+                <List size={14} /> Clues
+              </button>
               <div className="popover-anchor">
                 <button
                   type="button"
@@ -708,6 +724,83 @@ function CrosswordSession({
           </div>
         </div>
       </div>
+
+      {showClueList && (
+        <div
+          className="sheet-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cw-clue-list-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowClueList(false);
+          }}
+        >
+          <div className="sheet-card cw-clues-sheet">
+            <div className="stats-header">
+              <h2 className="sheet-title" id="cw-clue-list-title" style={{ textAlign: 'left' }}>
+                All Clues
+              </h2>
+              <button
+                type="button"
+                className="icon-btn bordered"
+                id="btn-close-clue-list"
+                onClick={() => setShowClueList(false)}
+                aria-label="Close clue list"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="cw-clues-group">
+              <div className="cw-clues-heading">Across</div>
+              {puzzle.clues.across.map((cl) => {
+                const filled = isClueFilled(cl, 'across', entries);
+                const isCurr = activeDirection === 'across' && activeClue.number === cl.number;
+                return (
+                  <button
+                    key={`a-${cl.number}`}
+                    type="button"
+                    className={`cw-clue-row ${isCurr ? 'active' : ''} ${filled ? 'filled' : ''}`}
+                    onClick={() => {
+                      setDirection('across');
+                      const cells = getClueCells(cl, 'across');
+                      setSelected(cells.find(([r, c]) => !entries[r]?.[c]) ?? cells[0]);
+                      setShowClueList(false);
+                      feedback('tap', 'light');
+                    }}
+                  >
+                    <span className="cw-clue-row-num tabular">{cl.number}A</span>
+                    <span className="cw-clue-row-text">{cl.clue}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="cw-clues-group">
+              <div className="cw-clues-heading">Down</div>
+              {puzzle.clues.down.map((cl) => {
+                const filled = isClueFilled(cl, 'down', entries);
+                const isCurr = activeDirection === 'down' && activeClue.number === cl.number;
+                return (
+                  <button
+                    key={`d-${cl.number}`}
+                    type="button"
+                    className={`cw-clue-row ${isCurr ? 'active' : ''} ${filled ? 'filled' : ''}`}
+                    onClick={() => {
+                      setDirection('down');
+                      const cells = getClueCells(cl, 'down');
+                      setSelected(cells.find(([r, c]) => !entries[r]?.[c]) ?? cells[0]);
+                      setShowClueList(false);
+                      feedback('tap', 'light');
+                    }}
+                  >
+                    <span className="cw-clue-row-num tabular">{cl.number}D</span>
+                    <span className="cw-clue-row-text">{cl.clue}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
       {showWinSheet && (
         <CompletionSheet

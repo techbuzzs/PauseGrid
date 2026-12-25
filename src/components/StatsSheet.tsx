@@ -1,38 +1,139 @@
-import { Trash2, X } from 'lucide-react';
-import { useState } from 'react';
-import { formatDuration } from '../lib/date';
+import { Bell, Download, Share2, Shield, Trash2, Upload, X } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { formatDuration, getPreviousDateKey } from '../lib/date';
 import { feedback } from '../lib/feedback';
+import { buildDailySummaryText, shareText } from '../lib/share';
 import {
+  exportAllDataJson,
   getActiveStreak,
+  getDailyCompletionCounts,
+  importAllDataJson,
   load2048Stats,
   loadBlockStats,
   loadBubbleStats,
   loadCombinedStreak,
   loadCrosswordStats,
+  loadMinesweeperStats,
+  loadNonogramStats,
   loadSudokuStats,
   loadWordSearchStats,
   resetAllGameData,
 } from '../lib/storage';
+import type { AppSettings } from '../types/game';
 
 interface StatsSheetProps {
   todayKey: string;
+  settings: AppSettings;
+  onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onClose: () => void;
-  onDataReset: () => void;
+  onDataChanged: () => void;
 }
 
-export function StatsSheet({ todayKey, onClose, onDataReset }: StatsSheetProps) {
+export function StatsSheet({
+  todayKey,
+  settings,
+  onUpdateSettings,
+  onClose,
+  onDataChanged,
+}: StatsSheetProps) {
   const [confirmReset, setConfirmReset] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
 
   const combined = loadCombinedStreak(todayKey);
   const cw = loadCrosswordStats();
   const su = loadSudokuStats();
   const ws = loadWordSearchStats();
+  const ng = loadNonogramStats();
   const bp = loadBlockStats();
   const bs = loadBubbleStats();
   const g2 = load2048Stats();
+  const ms = loadMinesweeperStats();
+  const dailyCounts = useMemo(() => getDailyCompletionCounts(), []);
+
+  // Build 28-day heatmap oldest -> today
+  const heatmapDays = useMemo(() => {
+    const keys: string[] = [];
+    let cursor = todayKey;
+    for (let i = 0; i < 28; i++) {
+      keys.unshift(cursor);
+      cursor = getPreviousDateKey(cursor);
+    }
+    return keys.map((k) => ({ dateKey: k, count: dailyCounts[k] ?? 0 }));
+  }, [todayKey, dailyCounts]);
 
   const fmtTime = (secs: number | null | undefined) =>
     secs === null || secs === undefined ? '—' : formatDuration(secs);
+
+  const showNotice = (msg: string) => {
+    setNotice(msg);
+    window.setTimeout(() => setNotice(null), 2400);
+  };
+
+  const handleShare = async () => {
+    const cwDone = cw.completedDates.includes(todayKey);
+    const suDone = su.completedDates.includes(todayKey);
+    const wsDone = ws.completedDates.includes(todayKey);
+    const ngDone = ng.completedDates.includes(todayKey);
+    const done = (cwDone ? 1 : 0) + (suDone ? 1 : 0) + (wsDone ? 1 : 0) + (ngDone ? 1 : 0);
+    const text = buildDailySummaryText({
+      dateKey: todayKey,
+      done,
+      total: 4,
+      streak: combined.current,
+      cwDone,
+      suDone,
+      wsDone,
+      ngDone,
+    });
+    const res = await shareText('PauseGrid Daily', text);
+    if (res === 'copied') showNotice('Daily summary copied');
+    else if (res === 'shared') showNotice('Shared!');
+    else showNotice('Share not supported here');
+  };
+
+  const handleExport = () => {
+    const json = exportAllDataJson();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `pausegrid-backup-${todayKey}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    feedback('check-ok', 'light');
+    showNotice('Backup downloaded');
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    const res = importAllDataJson(text);
+    if (res.ok) {
+      feedback('win', 'success');
+      showNotice(`Restored ${res.count} items`);
+      onDataChanged();
+    } else {
+      feedback('check-bad', 'warning');
+      showNotice(res.error ?? 'Import failed');
+    }
+    e.target.value = '';
+  };
+
+  const handleReminderToggle = async () => {
+    const next = !settings.reminderEnabled;
+    if (next && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      try {
+        await Notification.requestPermission();
+      } catch {
+        // Ignore
+      }
+    }
+    onUpdateSettings({ reminderEnabled: next });
+    feedback('toggle', 'light');
+    showNotice(next ? `Daily reminder set (${settings.reminderTime ?? '20:00'})` : 'Reminder turned off');
+  };
 
   const handleResetClick = () => {
     if (!confirmReset) {
@@ -42,7 +143,7 @@ export function StatsSheet({ todayKey, onClose, onDataReset }: StatsSheetProps) 
     }
     resetAllGameData();
     feedback('undo', 'warning');
-    onDataReset();
+    onDataChanged();
     onClose();
   };
 
@@ -60,10 +161,10 @@ export function StatsSheet({ todayKey, onClose, onDataReset }: StatsSheetProps) 
         <div className="stats-header">
           <div>
             <h2 className="sheet-title" id="stats-sheet-title" style={{ textAlign: 'left' }}>
-              Stats &amp; Data
+              Stats &amp; Settings
             </h2>
             <p className="sheet-subtitle" style={{ textAlign: 'left' }}>
-              Stored offline on this device · v3.0
+              Offline on this device · v4.0
             </p>
           </div>
           <button
@@ -77,19 +178,75 @@ export function StatsSheet({ todayKey, onClose, onDataReset }: StatsSheetProps) 
           </button>
         </div>
 
+        {notice && <div className="stats-notice">{notice}</div>}
+
         <div className="stats-overview">
           <div className="stats-kpi">
             <span className="stats-kpi-val tabular">{combined.current}d</span>
-            <span className="stats-kpi-lbl">Streak</span>
+            <span className="stats-kpi-lbl">
+              Streak{combined.freezeActive ? ' (Freeze)' : ''}
+            </span>
           </div>
           <div className="stats-kpi">
             <span className="stats-kpi-val tabular">{combined.best}d</span>
             <span className="stats-kpi-lbl">Best</span>
           </div>
           <div className="stats-kpi">
-            <span className="stats-kpi-val tabular">{cw.totalSolved + su.totalSolved + ws.totalSolved}</span>
+            <span className="stats-kpi-val tabular">
+              {cw.totalSolved + su.totalSolved + ws.totalSolved + ng.totalSolved}
+            </span>
             <span className="stats-kpi-lbl">Dailies</span>
           </div>
+        </div>
+
+        {/* 28-Day Streak Heatmap */}
+        <div className="heatmap-card" aria-label="Last 28 days activity heatmap">
+          <div className="heatmap-header">
+            <span>Last 28 days</span>
+            {combined.freezeActive && (
+              <span className="freeze-pill">
+                <Shield size={11} /> Streak freeze active
+              </span>
+            )}
+          </div>
+          <div className="heatmap-grid">
+            {heatmapDays.map((day) => {
+              const level = Math.min(4, day.count);
+              return (
+                <span
+                  key={day.dateKey}
+                  className={`hm-cell hm-${level} ${day.dateKey === todayKey ? 'today' : ''}`}
+                  title={`${day.dateKey}: ${day.count} daily done`}
+                />
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Quick Share + Preferences */}
+        <div className="stats-toggles">
+          <button type="button" id="btn-stats-share" className="mini-action-btn" onClick={() => void handleShare()}>
+            <Share2 size={14} /> Share Today
+          </button>
+          <button
+            type="button"
+            id="btn-toggle-symbols"
+            className={`mini-action-btn ${settings.colorblindSymbols !== false ? 'active' : ''}`}
+            onClick={() => {
+              onUpdateSettings({ colorblindSymbols: settings.colorblindSymbols === false });
+              feedback('toggle', 'light');
+            }}
+          >
+            Bubble Shapes: {settings.colorblindSymbols !== false ? 'On' : 'Off'}
+          </button>
+          <button
+            type="button"
+            id="btn-toggle-reminder"
+            className={`mini-action-btn ${settings.reminderEnabled ? 'active' : ''}`}
+            onClick={() => void handleReminderToggle()}
+          >
+            <Bell size={13} /> {settings.reminderEnabled ? settings.reminderTime ?? '20:00' : 'Reminder'}
+          </button>
         </div>
 
         <div className="stats-list">
@@ -112,6 +269,12 @@ export function StatsSheet({ todayKey, onClose, onDataReset }: StatsSheetProps) 
             </span>
           </div>
           <div className="stats-row">
+            <span className="stats-game">Nonogram</span>
+            <span className="stats-detail tabular">
+              {ng.totalSolved} solved · 5×5 {fmtTime(ng.bestTimes[5])} · 10×10 {fmtTime(ng.bestTimes[10])}
+            </span>
+          </div>
+          <div className="stats-row">
             <span className="stats-game">Block Puzzle</span>
             <span className="stats-detail tabular">
               Best {bp.bestScore} · {bp.totalLinesCleared} lines
@@ -126,9 +289,38 @@ export function StatsSheet({ todayKey, onClose, onDataReset }: StatsSheetProps) 
           <div className="stats-row">
             <span className="stats-game">2048 Merge</span>
             <span className="stats-detail tabular">
-              Best {g2.bestScore} · Peak {g2.highestTile || '—'} · {g2.totalWins} wins
+              4×4 Best {g2.bestScore} · 5×5 {g2.bestScore5x5 ?? 0} · Peak {g2.highestTile || '—'}
             </span>
           </div>
+          <div className="stats-row">
+            <span className="stats-game">Minesweeper</span>
+            <span className="stats-detail tabular">
+              {ms.totalWins} wins · 8×8 {fmtTime(ms.bestTimes.easy)} · 8×10 {fmtTime(ms.bestTimes.medium)}
+            </span>
+          </div>
+        </div>
+
+        {/* Backup / Restore JSON */}
+        <div className="stats-backup-row">
+          <button type="button" id="btn-export-data" className="btn btn-ghost" style={{ flex: 1 }} onClick={handleExport}>
+            <Download size={15} /> Export JSON
+          </button>
+          <button
+            type="button"
+            id="btn-import-data"
+            className="btn btn-ghost"
+            style={{ flex: 1 }}
+            onClick={() => fileRef.current?.click()}
+          >
+            <Upload size={15} /> Import JSON
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json"
+            style={{ display: 'none' }}
+            onChange={(e) => void handleImportFile(e)}
+          />
         </div>
 
         <div className="stats-footer">

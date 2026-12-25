@@ -1,19 +1,20 @@
-import type { MoveDirection } from '../types/game';
+import type { Grid2048Size, MoveDirection } from '../types/game';
 
-export const GRID_2048_SIZE = 4;
+export const GRID_2048_SIZE: Grid2048Size = 4;
 
 export function clone2048Board(board: number[][]): number[][] {
   return board.map((row) => [...row]);
 }
 
-export function createEmpty2048Board(): number[][] {
-  return Array.from({ length: GRID_2048_SIZE }, () => Array<number>(GRID_2048_SIZE).fill(0));
+export function createEmpty2048Board(size: Grid2048Size = 4): number[][] {
+  return Array.from({ length: size }, () => Array<number>(size).fill(0));
 }
 
 export function getEmptyCells(board: number[][]): Array<[number, number]> {
+  const size = board.length;
   const cells: Array<[number, number]> = [];
-  for (let r = 0; r < GRID_2048_SIZE; r++) {
-    for (let c = 0; c < GRID_2048_SIZE; c++) {
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
       if (board[r][c] === 0) cells.push([r, c]);
     }
   }
@@ -32,14 +33,14 @@ export function spawnRandomTile(
   return { board: next, spawned: { row, col, value } };
 }
 
-export function createInitial2048Board(): number[][] {
-  let board = createEmpty2048Board();
+export function createInitial2048Board(size: Grid2048Size = 4): number[][] {
+  let board = createEmpty2048Board(size);
   board = spawnRandomTile(board).board;
   board = spawnRandomTile(board).board;
   return board;
 }
 
-function slideAndMergeLine(line: number[]): {
+function slideAndMergeLine(line: number[], size: number): {
   result: number[];
   gained: number;
   mergedIndices: number[];
@@ -63,7 +64,7 @@ function slideAndMergeLine(line: number[]): {
     }
   }
 
-  while (result.length < GRID_2048_SIZE) result.push(0);
+  while (result.length < size) result.push(0);
   return { result, gained, mergedIndices };
 }
 
@@ -76,27 +77,25 @@ export interface Move2048Result {
 }
 
 export function move2048(input: number[][], direction: MoveDirection): Move2048Result {
-  const next = createEmpty2048Board();
+  const size = input.length as Grid2048Size;
+  const next = createEmpty2048Board(size);
   const mergedCells: Array<[number, number]> = [];
   let scoreGained = 0;
   let moved = false;
 
-  for (let i = 0; i < GRID_2048_SIZE; i++) {
-    let line: number[];
-    if (direction === 'left') {
-      line = [input[i][0], input[i][1], input[i][2], input[i][3]];
-    } else if (direction === 'right') {
-      line = [input[i][3], input[i][2], input[i][1], input[i][0]];
-    } else if (direction === 'up') {
-      line = [input[0][i], input[1][i], input[2][i], input[3][i]];
-    } else {
-      line = [input[3][i], input[2][i], input[1][i], input[0][i]];
+  for (let i = 0; i < size; i++) {
+    const line: number[] = [];
+    for (let j = 0; j < size; j++) {
+      if (direction === 'left') line.push(input[i][j]);
+      else if (direction === 'right') line.push(input[i][size - 1 - j]);
+      else if (direction === 'up') line.push(input[j][i]);
+      else line.push(input[size - 1 - j][i]);
     }
 
-    const { result, gained, mergedIndices } = slideAndMergeLine(line);
+    const { result, gained, mergedIndices } = slideAndMergeLine(line, size);
     scoreGained += gained;
 
-    for (let j = 0; j < GRID_2048_SIZE; j++) {
+    for (let j = 0; j < size; j++) {
       let r: number;
       let c: number;
       if (direction === 'left') {
@@ -104,12 +103,12 @@ export function move2048(input: number[][], direction: MoveDirection): Move2048R
         c = j;
       } else if (direction === 'right') {
         r = i;
-        c = GRID_2048_SIZE - 1 - j;
+        c = size - 1 - j;
       } else if (direction === 'up') {
         r = j;
         c = i;
       } else {
-        r = GRID_2048_SIZE - 1 - j;
+        r = size - 1 - j;
         c = i;
       }
       next[r][c] = result[j];
@@ -118,14 +117,7 @@ export function move2048(input: number[][], direction: MoveDirection): Move2048R
     }
   }
 
-  let highestTile = 0;
-  for (let r = 0; r < GRID_2048_SIZE; r++) {
-    for (let c = 0; c < GRID_2048_SIZE; c++) {
-      if (next[r][c] > highestTile) highestTile = next[r][c];
-    }
-  }
-
-  return { board: next, moved, scoreGained, mergedCells, highestTile };
+  return { board: next, moved, scoreGained, mergedCells, highestTile: getHighestTile(next) };
 }
 
 export function getHighestTile(board: number[][]): number {
@@ -139,12 +131,13 @@ export function getHighestTile(board: number[][]): number {
 }
 
 export function canMove2048(board: number[][]): boolean {
-  for (let r = 0; r < GRID_2048_SIZE; r++) {
-    for (let c = 0; c < GRID_2048_SIZE; c++) {
+  const size = board.length;
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
       const v = board[r][c];
       if (v === 0) return true;
-      if (c + 1 < GRID_2048_SIZE && board[r][c + 1] === v) return true;
-      if (r + 1 < GRID_2048_SIZE && board[r + 1][c] === v) return true;
+      if (c + 1 < size && board[r][c + 1] === v) return true;
+      if (r + 1 < size && board[r + 1][c] === v) return true;
     }
   }
   return false;

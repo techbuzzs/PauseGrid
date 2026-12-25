@@ -52,10 +52,15 @@ export function useSettings() {
     });
   }, []);
 
+  const updateSettings = useCallback((patch: Partial<AppSettings>) => {
+    setSettings((prev) => ({ ...prev, ...patch }));
+  }, []);
+
   return {
     settings,
     toggleTheme,
     toggleAudio,
     toggleHaptics,
+    updateSettings,
   };
 }

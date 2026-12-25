@@ -1,4 +1,4 @@
-import { Check, ChevronLeft, ChevronRight, Clock, Lightbulb, RotateCcw } from 'lucide-react';
+import { Archive, Check, ChevronLeft, ChevronRight, Clock, Lightbulb, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTimer } from '../hooks/useTimer';
 import { formatDuration, getTodayKey } from '../lib/date';
@@ -29,6 +29,7 @@ interface WordSearchGameProps {
   todayKey: string;
   settings: AppSettings;
   onBack: () => void;
+  onOpenArchive?: () => void;
   onToggleTheme: () => void;
   onToggleAudio: () => void;
   onToggleHaptics: () => void;
@@ -87,6 +88,7 @@ function WordSearchSession({
   todayKey,
   settings,
   onBack,
+  onOpenArchive,
   onSwitchTheme,
   onToggleTheme,
   onToggleAudio,
@@ -307,10 +309,26 @@ function WordSearchSession({
             </button>
           </div>
 
-          <span className="timer-pill tabular">
-            <Clock size={13} />
-            {formatDuration(elapsedSeconds)}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {onOpenArchive && (
+              <button
+                type="button"
+                id="btn-ws-open-archive"
+                className="mini-action-btn"
+                onClick={() => {
+                  feedback('tap', 'light');
+                  onOpenArchive();
+                }}
+                aria-label="Open Word Search themes archive"
+              >
+                <Archive size={13} /> All
+              </button>
+            )}
+            <span className="timer-pill tabular">
+              <Clock size={13} />
+              {formatDuration(elapsedSeconds)}
+            </span>
+          </div>
         </div>
 
         {/* Live selection preview pill */}

@@ -1,4 +1,4 @@
-import { Flame, RotateCcw, Sparkles, Trophy } from 'lucide-react';
+import { Flame, RotateCcw, Sparkles, Trophy, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BLOCK_BOARD_SIZE,
@@ -17,7 +17,7 @@ import {
   recordBlockScore,
   saveBlockProgress,
 } from '../lib/storage';
-import type { AppSettings, BlockColorId, BlockPiece, BlockPuzzleProgress } from '../types/game';
+import type { AppSettings, BlockColorId, BlockPiece, BlockPuzzleProgress, BlockSnapshot } from '../types/game';
 import { CompletionSheet } from './CompletionSheet';
 import { TopBar } from './TopBar';
 
@@ -60,6 +60,7 @@ function makeInitialProgress(): BlockPuzzleProgress {
     combo: 0,
     linesCleared: 0,
     gameOver: false,
+    lastSnapshot: null,
   };
 }
 
@@ -77,6 +78,7 @@ export function BlockPuzzleGame({
   const [combo, setCombo] = useState(initial.combo);
   const [linesCleared, setLinesCleared] = useState(initial.linesCleared);
   const [gameOver, setGameOver] = useState(initial.gameOver);
+  const [lastSnapshot, setLastSnapshot] = useState<BlockSnapshot | null>(initial.lastSnapshot ?? null);
   const [bestScore, setBestScore] = useState(() => loadBlockStats().bestScore);
 
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
@@ -93,8 +95,8 @@ export function BlockPuzzleGame({
 
   // Persist progress cleanly
   useEffect(() => {
-    saveBlockProgress({ board, tray, score, combo, linesCleared, gameOver });
-  }, [board, tray, score, combo, linesCleared, gameOver]);
+    saveBlockProgress({ board, tray, score, combo, linesCleared, gameOver, lastSnapshot });
+  }, [board, tray, score, combo, linesCleared, gameOver, lastSnapshot]);
 
   useEffect(() => {
     return () => {
@@ -158,6 +160,14 @@ export function BlockPuzzleGame({
         feedback('key', 'light');
       }
 
+      const snapshot: BlockSnapshot = {
+        board: board.map((r) => [...r]),
+        tray: [...tray],
+        score,
+        combo,
+        linesCleared,
+      };
+      setLastSnapshot(snapshot);
       setBoard(result.nextBoard);
       setTray(finalTray);
       setScore(nextScore);
@@ -265,6 +275,7 @@ export function BlockPuzzleGame({
     setDrag(null);
     setHoverTarget(null);
     setClearingSet(new Set());
+    setLastSnapshot(null);
     saveBlockProgress({
       board: freshBoard,
       tray: freshTray,
@@ -272,8 +283,24 @@ export function BlockPuzzleGame({
       combo: 0,
       linesCleared: 0,
       gameOver: false,
+      lastSnapshot: null,
     });
     feedback('toggle', 'light');
+  };
+
+  const handleUndo = () => {
+    if (!lastSnapshot) return;
+    setBoard(lastSnapshot.board);
+    setTray(lastSnapshot.tray);
+    setScore(lastSnapshot.score);
+    setCombo(lastSnapshot.combo);
+    setLinesCleared(lastSnapshot.linesCleared);
+    setGameOver(false);
+    setShowGameOverSheet(false);
+    setLastSnapshot(null);
+    setSelectedSlot(null);
+    setHoverTarget(null);
+    feedback('undo', 'light');
   };
 
   const activePiece = drag ? drag.piece : selectedSlot !== null ? tray[selectedSlot] : null;
@@ -392,18 +419,30 @@ export function BlockPuzzleGame({
           <div className="bp-tray-hint">
             <span>
               {selectedSlot !== null
-                ? 'Tap a square on the grid to place'
-                : 'Drag a piece onto the grid, or tap to select'}
+                ? 'Tap a square to place'
+                : 'Drag or tap to place'}
             </span>
-            <button
-              type="button"
-              id="btn-bp-restart"
-              className="mini-action-btn"
-              onClick={handleRestart}
-              aria-label="Restart Block Puzzle"
-            >
-              <RotateCcw size={13} /> New
-            </button>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button
+                type="button"
+                id="btn-bp-undo"
+                className="mini-action-btn"
+                onClick={handleUndo}
+                disabled={!lastSnapshot}
+                aria-label="Undo last placement"
+              >
+                <Undo2 size={13} /> Undo
+              </button>
+              <button
+                type="button"
+                id="btn-bp-restart"
+                className="mini-action-btn"
+                onClick={handleRestart}
+                aria-label="Restart Block Puzzle"
+              >
+                <RotateCcw size={13} /> New
+              </button>
+            </div>
           </div>
 
           <div className="bp-tray" role="group" aria-label="Available block pieces">

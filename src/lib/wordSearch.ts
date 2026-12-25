@@ -16,20 +16,35 @@ export const WORD_SEARCH_THEMES: WordSearchTheme[] = [
   { id: 'music-room', title: 'Music Room', words: ['PIANO', 'CHORD', 'FLUTE', 'TEMPO', 'CELLO', 'TUNE'] },
   { id: 'orchard-pick', title: 'Orchard Pick', words: ['APPLE', 'PEACH', 'PLUM', 'PEAR', 'BERRY', 'CIDER'] },
   { id: 'travel-bag', title: 'Travel Bag', words: ['ATLAS', 'TRAIN', 'MAP', 'CABIN', 'FERRY', 'PORT'] },
-  { id: 'calm-mind', title: 'Calm Mind', words: ['PAUSE', 'QUIET', 'FOCUS', 'PEACE', 'BREATHE', 'REST'] },
+  { id: 'calm-mind', title: 'Calm Mind', words: ['PAUSE', 'QUIET', 'FOCUS', 'PEACE', 'BREATH', 'REST'] },
   { id: 'board-night', title: 'Game Night', words: ['CHESS', 'DICE', 'TILE', 'CARD', 'CLUE', 'GRID'] },
+  { id: 'bakery-warm', title: 'Bakery Warm', words: ['FLOUR', 'DOUGH', 'LOAF', 'CRUST', 'BAGEL', 'ROLL'] },
+  { id: 'winter-nook', title: 'Winter Nook', words: ['FROST', 'SCARF', 'COCOA', 'SNOW', 'MITT', 'FIRE'] },
+  { id: 'spring-dew', title: 'Spring Dew', words: ['TULIP', 'ROBIN', 'DAISY', 'LILY', 'BREEZE', 'BUD'] },
+  { id: 'summer-sun', title: 'Summer Sun', words: ['BEACH', 'MELON', 'SWIM', 'SHADE', 'PICNIC', 'RAY'] },
+  { id: 'autumn-leaf', title: 'Autumn Leaf', words: ['MAPLE', 'AMBER', 'HARVEST', 'SPICE', 'CRISP', 'OAK'] },
+  { id: 'book-shop', title: 'Book Shop', words: ['NOVEL', 'PAGE', 'POEM', 'SHELF', 'SPINE', 'TALE'] },
+  { id: 'tea-house', title: 'Tea House', words: ['MATCHA', 'MINT', 'CUP', 'STEEP', 'AROMA', 'KETTLE'] },
+  { id: 'craft-desk', title: 'Craft Desk', words: ['YARN', 'KNIT', 'SEW', 'TAPE', 'PAPER', 'STAMP'] },
+  { id: 'mountain-air', title: 'Mountain Air', words: ['PEAK', 'RIDGE', 'VALE', 'ALPINE', 'HIKE', 'SLOPE'] },
+  { id: 'meadow-song', title: 'Meadow Song', words: ['CLOVER', 'GRASS', 'FIELD', 'WREN', 'BEE', 'LARK'] },
+  { id: 'harbor-dawn', title: 'Harbor Dawn', words: ['PIER', 'SAIL', 'ANCHOR', 'GULL', 'BOAT', 'DOCK'] },
+  { id: 'spice-jar', title: 'Spice Jar', words: ['CLOVE', 'THYME', 'CUMIN', 'ANISE', 'DILL', 'HERB'] },
+  { id: 'zen-colors', title: 'Calm Palette', words: ['TEAL', 'SLATE', 'CREAM', 'CORAL', 'IVORY', 'GOLD'] },
+  { id: 'wood-shop', title: 'Wood Shop', words: ['GRAIN', 'CARVE', 'PLAN', 'SAW', 'BENCH', 'OAK'] },
+  { id: 'night-owl', title: 'Quiet Night', words: ['SILENT', 'LAMP', 'DREAM', 'STILL', 'CALM', 'NAP'] },
+  { id: 'sunday-slow', title: 'Slow Sunday', words: ['BRUNCH', 'WALK', 'JAZZ', 'PLANT', 'SMILE', 'EASE'] },
 ];
 
 const DIRECTIONS: Array<[number, number]> = [
-  [0, 1],   // right
-  [1, 0],   // down
-  [1, 1],   // down-right
-  [-1, 1],  // up-right
-  [0, -1],  // left
-  [-1, 0],  // up
+  [0, 1],
+  [1, 0],
+  [1, 1],
+  [-1, 1],
+  [0, -1],
+  [-1, 0],
 ];
 
-// Slightly favor common readable vowels/consonants so filler looks natural & calm
 const FILLER_ALPHABET = 'AAABCDEEEEFGHIIIJKLMNOOOPQRSTUUUVWXYZ';
 
 export function getDailyWordSearchTheme(dateKey: string): WordSearchTheme {
@@ -48,7 +63,6 @@ export function generateWordSearch(theme: WordSearchTheme, seedKey: string): Wor
   const grid = Array.from({ length: WS_SIZE }, () => Array<string>(WS_SIZE).fill(''));
   const placed: WordSearchPlacedWord[] = [];
 
-  // Place longest words first for clean high-success packing
   const sortedWords = [...theme.words].map((w) => w.toUpperCase()).sort((a, b) => b.length - a.length);
 
   for (let wIdx = 0; wIdx < sortedWords.length; wIdx++) {
@@ -56,13 +70,11 @@ export function generateWordSearch(theme: WordSearchTheme, seedKey: string): Wor
     const dirs = shuffleWithRng(DIRECTIONS, rng);
     let didPlace = false;
 
-    // Prefer slight forward/down directions first for pleasant mobile readability
     const allCoords = shuffleWithRng(
       Array.from({ length: WS_SIZE * WS_SIZE }, (_, i) => [Math.floor(i / WS_SIZE), i % WS_SIZE] as [number, number]),
       rng
     );
 
-    // Try 1: allow crossing matching letters; Try 2: any empty path
     for (const [dr, dc] of dirs) {
       if (didPlace) break;
       for (const [sr, sc] of allCoords) {
@@ -94,7 +106,6 @@ export function generateWordSearch(theme: WordSearchTheme, seedKey: string): Wor
     }
 
     if (!didPlace) {
-      // Deterministic safety fallback: horizontal scan
       for (let r = 0; r < WS_SIZE && !didPlace; r++) {
         for (let c = 0; c <= WS_SIZE - word.length && !didPlace; c++) {
           const cells: Array<[number, number]> = [];
@@ -126,7 +137,6 @@ export function generateWordSearch(theme: WordSearchTheme, seedKey: string): Wor
     }
   }
 
-  // Restore original themed order for clean pill display while keeping unique colorIdx
   const orderedPlaced = theme.words
     .map((w) => placed.find((p) => p.word === w.toUpperCase()))
     .filter((p): p is WordSearchPlacedWord => Boolean(p));
@@ -140,7 +150,6 @@ export function generateWordSearch(theme: WordSearchTheme, seedKey: string): Wor
   };
 }
 
-/** Snap start -> end pointer coordinates to a straight horizontal, vertical, or 45-degree diagonal cell line. */
 export function getSelectionLine(
   start: [number, number],
   end: [number, number]
@@ -153,7 +162,6 @@ export function getSelectionLine(
 
   const absR = Math.abs(dr);
   const absC = Math.abs(dc);
-  // Allow clean straight H, V, or diagonal selection
   let stepR = 0;
   let stepC = 0;
   let length = 0;
@@ -165,7 +173,6 @@ export function getSelectionLine(
     stepR = Math.sign(dr);
     length = absR;
   } else if (Math.abs(absR - absC) <= Math.max(absR, absC) * 0.35) {
-    // Snap forgivingly to diagonal on touch screens
     stepR = Math.sign(dr);
     stepC = Math.sign(dc);
     length = Math.min(absR, absC);

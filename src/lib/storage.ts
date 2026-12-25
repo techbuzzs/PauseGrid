@@ -8,6 +8,13 @@ import type {
   CrosswordStats,
   Game2048Progress,
   Game2048Stats,
+  Grid2048Size,
+  MinesweeperDifficulty,
+  MinesweeperProgress,
+  MinesweeperStats,
+  NonogramProgress,
+  NonogramSize,
+  NonogramStats,
   StreakStats,
   SudokuDifficulty,
   SudokuProgress,
@@ -29,9 +36,14 @@ const KEYS = {
   bubbleProgress: 'pausegrid:bubble:prog:v1',
   bubbleStats: 'pausegrid:bubble:stats:v1',
   game2048Progress: 'pausegrid:2048:prog:v1',
+  game2048Progress5: 'pausegrid:2048:5x5:prog:v1',
   game2048Stats: 'pausegrid:2048:stats:v1',
   wordSearchProgressPrefix: 'pausegrid:ws:prog:',
   wordSearchStats: 'pausegrid:ws:stats:v1',
+  nonogramProgressPrefix: 'pausegrid:ng:prog:',
+  nonogramStats: 'pausegrid:ng:stats:v1',
+  minesweeperProgress: 'pausegrid:ms:prog:v1',
+  minesweeperStats: 'pausegrid:ms:stats:v1',
 } as const;
 
 function readJson<T>(key: string, fallback: T): T {
@@ -60,8 +72,6 @@ function updateStreak(stats: StreakStats, dateKey: string): StreakStats {
   const prev = getPreviousDateKey(dateKey);
   let currentStreak = 1;
   if (stats.lastCompletedDate === prev || completedDates.includes(prev)) {
-    currentStreak = stats.lastCompletedDate === prev ? stats.currentStreak + 1 : 1;
-    // Recompute accurately walking backward from dateKey so out-of-order archive doesn't lie
     let count = 0;
     let cursor = dateKey;
     const set = new Set(completedDates);
@@ -82,16 +92,44 @@ function updateStreak(stats: StreakStats, dateKey: string): StreakStats {
   };
 }
 
-/** Returns active streak count relative to today (kept alive if yesterday was completed). */
-export function getActiveStreak(stats: StreakStats, todayKey: string = getTodayKey()): number {
+/**
+ * Returns active streak count relative to today.
+ * Includes a gentle 1-day-per-week Streak Freeze so a single missed day won't wipe momentum!
+ */
+export function getActiveStreak(
+  stats: StreakStats,
+  todayKey: string = getTodayKey(),
+  allowFreeze = false
+): number {
   const set = new Set(stats.completedDates);
-  const start = set.has(todayKey) ? todayKey : getPreviousDateKey(todayKey);
-  if (!set.has(start)) return 0;
+  let start = todayKey;
+  if (!set.has(start)) {
+    start = getPreviousDateKey(todayKey);
+    if (!set.has(start)) {
+      if (!allowFreeze) return 0;
+      const twoDaysAgo = getPreviousDateKey(start);
+      if (!set.has(twoDaysAgo)) return 0;
+      start = twoDaysAgo;
+    }
+  }
   let count = 0;
   let cursor = start;
-  while (set.has(cursor)) {
-    count++;
-    cursor = getPreviousDateKey(cursor);
+  let freezesLeft = allowFreeze ? 1 : 0;
+  while (true) {
+    if (set.has(cursor)) {
+      count++;
+      cursor = getPreviousDateKey(cursor);
+      continue;
+    }
+    if (freezesLeft > 0) {
+      const earlier = getPreviousDateKey(cursor);
+      if (set.has(earlier)) {
+        freezesLeft -= 1;
+        cursor = earlier;
+        continue;
+      }
+    }
+    break;
   }
   return count;
 }
@@ -106,6 +144,10 @@ export function loadSettings(): AppSettings {
     theme: prefersDark ? 'dark' : 'light',
     audioEnabled: true,
     hapticsEnabled: true,
+    colorblindSymbols: true,
+    sudokuRelaxed: false,
+    reminderEnabled: false,
+    reminderTime: '20:00',
   });
 }
 
@@ -148,9 +190,7 @@ export function recordCrosswordWin(
     bestTimeSeconds,
   };
   writeJson(KEYS.crosswordStats, next);
-  if (isDaily) {
-    recordHubDailyActivity(dateKey);
-  }
+  if (isDaily) recordHubDailyActivity(dateKey);
   return next;
 }
 
@@ -197,50 +237,8 @@ export function recordSudokuWin(
     bestTimes,
   };
   writeJson(KEYS.sudokuStats, next);
-  if (isDaily) {
-    recordHubDailyActivity(dateKey);
-  }
+  if (isDaily) recordHubDailyActivity(dateKey);
   return next;
-}
-
-/* ---------- Combined Hub Streak ---------- */
-function recordHubDailyActivity(dateKey: string): void {
-  const prev = readJson<StreakStats>(KEYS.hubDailyDates, {
-    currentStreak: 0,
-    bestStreak: 0,
-    lastCompletedDate: null,
-    completedDates: [],
-  });
-  const next = updateStreak(prev, dateKey);
-  writeJson(KEYS.hubDailyDates, next);
-}
-
-export function loadCombinedStreak(todayKey: string = getTodayKey()): {
-  current: number;
-  best: number;
-} {
-  const hub = readJson<StreakStats>(KEYS.hubDailyDates, {
-    currentStreak: 0,
-    bestStreak: 0,
-    lastCompletedDate: null,
-    completedDates: [],
-  });
-  const cw = loadCrosswordStats();
-  const su = loadSudokuStats();
-  const ws = loadWordSearchStats();
-  const mergedDates = Array.from(
-    new Set([...hub.completedDates, ...cw.completedDates, ...su.completedDates, ...ws.completedDates])
-  ).sort();
-  const merged: StreakStats = {
-    currentStreak: hub.currentStreak,
-    bestStreak: Math.max(hub.bestStreak, cw.bestStreak, su.bestStreak, ws.bestStreak),
-    lastCompletedDate: mergedDates.length ? mergedDates[mergedDates.length - 1] : null,
-    completedDates: mergedDates,
-  };
-  return {
-    current: getActiveStreak(merged, todayKey),
-    best: merged.bestStreak,
-  };
 }
 
 /* ---------- Block Puzzle (Wave 2) ---------- */
@@ -315,21 +313,23 @@ export function recordBubbleStats(score: number, level: number, poppedAdded: num
   return next;
 }
 
-/* ---------- 2048 (Wave 3) ---------- */
-export function load2048Progress(): Game2048Progress | null {
-  return readJson<Game2048Progress | null>(KEYS.game2048Progress, null);
+/* ---------- 2048 (Wave 3 + 5x5 Zen) ---------- */
+export function load2048Progress(size: Grid2048Size = 4): Game2048Progress | null {
+  const key = size === 5 ? KEYS.game2048Progress5 : KEYS.game2048Progress;
+  return readJson<Game2048Progress | null>(key, null);
 }
 
-export function save2048Progress(progress: Game2048Progress | null): void {
+export function save2048Progress(progress: Game2048Progress | null, size: Grid2048Size = 4): void {
+  const key = size === 5 ? KEYS.game2048Progress5 : KEYS.game2048Progress;
   if (progress === null) {
     try {
-      localStorage.removeItem(KEYS.game2048Progress);
+      localStorage.removeItem(key);
     } catch {
       // Ignore
     }
     return;
   }
-  writeJson(KEYS.game2048Progress, progress);
+  writeJson(key, progress);
 }
 
 export function load2048Stats(): Game2048Stats {
@@ -337,13 +337,20 @@ export function load2048Stats(): Game2048Stats {
     bestScore: 0,
     highestTile: 0,
     totalWins: 0,
+    bestScore5x5: 0,
   });
 }
 
-export function record2048Stats(score: number, highestTile: number, reached2048Now: boolean): Game2048Stats {
+export function record2048Stats(
+  score: number,
+  highestTile: number,
+  reached2048Now: boolean,
+  size: Grid2048Size = 4
+): Game2048Stats {
   const prev = load2048Stats();
   const next: Game2048Stats = {
-    bestScore: Math.max(prev.bestScore, score),
+    bestScore: size === 4 ? Math.max(prev.bestScore, score) : prev.bestScore,
+    bestScore5x5: size === 5 ? Math.max(prev.bestScore5x5 ?? 0, score) : prev.bestScore5x5 ?? 0,
     highestTile: Math.max(prev.highestTile, highestTile),
     totalWins: prev.totalWins + (reached2048Now ? 1 : 0),
   };
@@ -386,13 +393,211 @@ export function recordWordSearchWin(
     bestTimeSeconds,
   };
   writeJson(KEYS.wordSearchStats, next);
-  if (isDaily) {
-    recordHubDailyActivity(dateKey);
-  }
+  if (isDaily) recordHubDailyActivity(dateKey);
   return next;
 }
 
-/** Clears all saved game progress, streaks, and high scores while preserving theme/audio/haptics settings. */
+/* ---------- Nonogram (Wave 4) ---------- */
+export function loadNonogramProgress(puzzleKey: string): NonogramProgress | null {
+  return readJson<NonogramProgress | null>(`${KEYS.nonogramProgressPrefix}${puzzleKey}`, null);
+}
+
+export function saveNonogramProgress(progress: NonogramProgress): void {
+  writeJson(`${KEYS.nonogramProgressPrefix}${progress.puzzleKey}`, progress);
+}
+
+export function loadNonogramStats(): NonogramStats {
+  return readJson<NonogramStats>(KEYS.nonogramStats, {
+    currentStreak: 0,
+    bestStreak: 0,
+    lastCompletedDate: null,
+    completedDates: [],
+    totalSolved: 0,
+    bestTimes: {},
+  });
+}
+
+export function recordNonogramWin(
+  size: NonogramSize,
+  elapsedSeconds: number,
+  isDaily: boolean,
+  dateKey: string = getTodayKey()
+): NonogramStats {
+  const prev = loadNonogramStats();
+  const baseStreak = isDaily ? updateStreak(prev, dateKey) : prev;
+  const prevBest = prev.bestTimes[size];
+  const next: NonogramStats = {
+    ...baseStreak,
+    totalSolved: prev.totalSolved + 1,
+    bestTimes: {
+      ...prev.bestTimes,
+      [size]: prevBest === undefined ? elapsedSeconds : Math.min(prevBest, elapsedSeconds),
+    },
+  };
+  writeJson(KEYS.nonogramStats, next);
+  if (isDaily) recordHubDailyActivity(dateKey);
+  return next;
+}
+
+/* ---------- Minesweeper (Wave 4) ---------- */
+export function loadMinesweeperProgress(): MinesweeperProgress | null {
+  return readJson<MinesweeperProgress | null>(KEYS.minesweeperProgress, null);
+}
+
+export function saveMinesweeperProgress(progress: MinesweeperProgress | null): void {
+  if (progress === null) {
+    try {
+      localStorage.removeItem(KEYS.minesweeperProgress);
+    } catch {
+      // Ignore
+    }
+    return;
+  }
+  writeJson(KEYS.minesweeperProgress, progress);
+}
+
+export function loadMinesweeperStats(): MinesweeperStats {
+  return readJson<MinesweeperStats>(KEYS.minesweeperStats, {
+    totalWins: 0,
+    totalGames: 0,
+    bestTimes: {},
+  });
+}
+
+export function recordMinesweeperResult(
+  difficulty: MinesweeperDifficulty,
+  won: boolean,
+  elapsedSeconds: number
+): MinesweeperStats {
+  const prev = loadMinesweeperStats();
+  const prevBest = prev.bestTimes[difficulty];
+  const next: MinesweeperStats = {
+    totalWins: prev.totalWins + (won ? 1 : 0),
+    totalGames: prev.totalGames + 1,
+    bestTimes: won
+      ? {
+          ...prev.bestTimes,
+          [difficulty]: prevBest === undefined ? elapsedSeconds : Math.min(prevBest, elapsedSeconds),
+        }
+      : prev.bestTimes,
+  };
+  writeJson(KEYS.minesweeperStats, next);
+  return next;
+}
+
+/* ---------- Combined Hub Streak & Heatmap ---------- */
+function recordHubDailyActivity(dateKey: string): void {
+  const prev = readJson<StreakStats>(KEYS.hubDailyDates, {
+    currentStreak: 0,
+    bestStreak: 0,
+    lastCompletedDate: null,
+    completedDates: [],
+  });
+  const next = updateStreak(prev, dateKey);
+  writeJson(KEYS.hubDailyDates, next);
+}
+
+export function loadCombinedStreak(todayKey: string = getTodayKey()): {
+  current: number;
+  best: number;
+  freezeActive: boolean;
+} {
+  const hub = readJson<StreakStats>(KEYS.hubDailyDates, {
+    currentStreak: 0,
+    bestStreak: 0,
+    lastCompletedDate: null,
+    completedDates: [],
+  });
+  const cw = loadCrosswordStats();
+  const su = loadSudokuStats();
+  const ws = loadWordSearchStats();
+  const ng = loadNonogramStats();
+  const mergedDates = Array.from(
+    new Set([
+      ...hub.completedDates,
+      ...cw.completedDates,
+      ...su.completedDates,
+      ...ws.completedDates,
+      ...ng.completedDates,
+    ])
+  ).sort();
+  const merged: StreakStats = {
+    currentStreak: hub.currentStreak,
+    bestStreak: Math.max(hub.bestStreak, cw.bestStreak, su.bestStreak, ws.bestStreak, ng.bestStreak),
+    lastCompletedDate: mergedDates.length ? mergedDates[mergedDates.length - 1] : null,
+    completedDates: mergedDates,
+  };
+  const strict = getActiveStreak(merged, todayKey, false);
+  const withFreeze = getActiveStreak(merged, todayKey, true);
+  return {
+    current: withFreeze,
+    best: Math.max(merged.bestStreak, withFreeze),
+    freezeActive: withFreeze > strict,
+  };
+}
+
+/** Returns count (0..4) of daily games completed on each dateKey for the 28-day heatmap. */
+export function getDailyCompletionCounts(): Record<string, number> {
+  const counts: Record<string, number> = {};
+  const lists = [
+    loadCrosswordStats().completedDates,
+    loadSudokuStats().completedDates,
+    loadWordSearchStats().completedDates,
+    loadNonogramStats().completedDates,
+  ];
+  for (const list of lists) {
+    for (const d of list) {
+      counts[d] = (counts[d] ?? 0) + 1;
+    }
+  }
+  return counts;
+}
+
+/* ---------- Backup / Restore / Reset ---------- */
+export function exportAllDataJson(): string {
+  const data: Record<string, string> = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('pausegrid:')) {
+        const val = localStorage.getItem(key);
+        if (val !== null) data[key] = val;
+      }
+    }
+  } catch {
+    // Ignore
+  }
+  return JSON.stringify(
+    {
+      app: 'PauseGrid',
+      version: '4.0.0',
+      exportedAt: new Date().toISOString(),
+      data,
+    },
+    null,
+    2
+  );
+}
+
+export function importAllDataJson(raw: string): { ok: boolean; count: number; error?: string } {
+  try {
+    const parsed = JSON.parse(raw) as { app?: string; data?: Record<string, unknown> };
+    if (!parsed || parsed.app !== 'PauseGrid' || typeof parsed.data !== 'object' || !parsed.data) {
+      return { ok: false, count: 0, error: 'Invalid PauseGrid backup file' };
+    }
+    let count = 0;
+    for (const [k, v] of Object.entries(parsed.data)) {
+      if (k.startsWith('pausegrid:') && typeof v === 'string') {
+        localStorage.setItem(k, v);
+        count++;
+      }
+    }
+    return { ok: true, count };
+  } catch {
+    return { ok: false, count: 0, error: 'Could not read backup JSON' };
+  }
+}
+
 export function resetAllGameData(): void {
   try {
     const keysToRemove: string[] = [];
@@ -406,9 +611,6 @@ export function resetAllGameData(): void {
       localStorage.removeItem(key);
     }
   } catch {
-    // Ignore storage access errors
+    // Ignore
   }
 }
-
-
-

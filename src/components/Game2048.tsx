@@ -10,7 +10,6 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { feedback } from '../lib/feedback';
 import {
-  GRID_2048_SIZE,
   canMove2048,
   clone2048Board,
   createInitial2048Board,
@@ -24,7 +23,13 @@ import {
   record2048Stats,
   save2048Progress,
 } from '../lib/storage';
-import type { AppSettings, Game2048Progress, Game2048Snapshot, MoveDirection } from '../types/game';
+import type {
+  AppSettings,
+  Game2048Progress,
+  Game2048Snapshot,
+  Grid2048Size,
+  MoveDirection,
+} from '../types/game';
 import { CompletionSheet } from './CompletionSheet';
 import { TopBar } from './TopBar';
 
@@ -38,13 +43,32 @@ interface Game2048Props {
 
 const MAX_HISTORY = 12;
 
-function loadInitial(): Game2048Progress {
-  const saved = load2048Progress();
-  if (saved && saved.board?.length === GRID_2048_SIZE) {
-    return saved;
-  }
+export function Game2048(props: Game2048Props) {
+  const [size, setSize] = useState<Grid2048Size>(4);
+  return (
+    <Game2048Session
+      key={`g2048-${size}`}
+      {...props}
+      size={size}
+      onChangeSize={(s) => {
+        feedback('toggle', 'light');
+        setSize(s);
+      }}
+    />
+  );
+}
+
+interface SessionProps extends Game2048Props {
+  size: Grid2048Size;
+  onChangeSize: (size: Grid2048Size) => void;
+}
+
+function loadInitial(size: Grid2048Size): Game2048Progress {
+  const saved = load2048Progress(size);
+  if (saved && saved.board?.length === size) return saved;
   return {
-    board: createInitial2048Board(),
+    size,
+    board: createInitial2048Board(size),
     score: 0,
     history: [],
     won: false,
@@ -53,21 +77,26 @@ function loadInitial(): Game2048Progress {
   };
 }
 
-export function Game2048({
+function Game2048Session({
+  size,
+  onChangeSize,
   settings,
   onBack,
   onToggleTheme,
   onToggleAudio,
   onToggleHaptics,
-}: Game2048Props) {
-  const initial = useMemo(() => loadInitial(), []);
+}: SessionProps) {
+  const initial = useMemo(() => loadInitial(size), [size]);
   const [board, setBoard] = useState<number[][]>(initial.board);
   const [score, setScore] = useState(initial.score);
   const [history, setHistory] = useState<Game2048Snapshot[]>(initial.history);
   const [won, setWon] = useState(initial.won);
   const [keepPlaying, setKeepPlaying] = useState(initial.keepPlaying);
   const [gameOver, setGameOver] = useState(initial.gameOver);
-  const [bestScore, setBestScore] = useState(() => load2048Stats().bestScore);
+  const [bestScore, setBestScore] = useState(() => {
+    const st = load2048Stats();
+    return size === 5 ? st.bestScore5x5 ?? 0 : st.bestScore;
+  });
   const [spawnKey, setSpawnKey] = useState('');
   const [mergeKeys, setMergeKeys] = useState<Set<string>>(() => new Set());
   const [showWinSheet, setShowWinSheet] = useState(false);
@@ -75,8 +104,8 @@ export function Game2048({
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
-    save2048Progress({ board, score, history, won, keepPlaying, gameOver });
-  }, [board, score, history, won, keepPlaying, gameOver]);
+    save2048Progress({ size, board, score, history, won, keepPlaying, gameOver }, size);
+  }, [size, board, score, history, won, keepPlaying, gameOver]);
 
   const applyMove = useCallback(
     (dir: MoveDirection) => {
@@ -101,13 +130,11 @@ export function Game2048({
       setWon(nextWon);
       setGameOver(nextGameOver);
 
-      if (spawned) {
-        setSpawnKey(`${spawned.row},${spawned.col},${Date.now()}`);
-      }
+      if (spawned) setSpawnKey(`${spawned.row},${spawned.col},${Date.now()}`);
       setMergeKeys(new Set(result.mergedCells.map(([r, c]) => `${r},${c}`)));
 
-      const updatedStats = record2048Stats(nextScore, highest, hit2048Now);
-      setBestScore(updatedStats.bestScore);
+      const updatedStats = record2048Stats(nextScore, highest, hit2048Now, size);
+      setBestScore(size === 5 ? updatedStats.bestScore5x5 ?? 0 : updatedStats.bestScore);
 
       if (hit2048Now && !keepPlaying) {
         feedback('win', 'success');
@@ -120,10 +147,9 @@ export function Game2048({
         feedback('key', 'light');
       }
     },
-    [board, score, won, keepPlaying, gameOver, showWinSheet]
+    [board, score, won, keepPlaying, gameOver, showWinSheet, size]
   );
 
-  // Keyboard arrow / WASD / Undo support
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (showWinSheet) return;
@@ -158,7 +184,7 @@ export function Game2048({
   };
 
   const handleRestart = () => {
-    const fresh = createInitial2048Board();
+    const fresh = createInitial2048Board(size);
     setBoard(fresh);
     setScore(0);
     setHistory([]);
@@ -168,14 +194,10 @@ export function Game2048({
     setShowWinSheet(false);
     setMergeKeys(new Set());
     setSpawnKey('');
-    save2048Progress({
-      board: fresh,
-      score: 0,
-      history: [],
-      won: false,
-      keepPlaying: false,
-      gameOver: false,
-    });
+    save2048Progress(
+      { size, board: fresh, score: 0, history: [], won: false, keepPlaying: false, gameOver: false },
+      size
+    );
     feedback('toggle', 'light');
   };
 
@@ -192,11 +214,8 @@ export function Game2048({
     const absX = Math.abs(dx);
     const absY = Math.abs(dy);
     if (Math.max(absX, absY) < 26) return;
-    if (absX > absY) {
-      applyMove(dx > 0 ? 'right' : 'left');
-    } else {
-      applyMove(dy > 0 ? 'down' : 'up');
-    }
+    if (absX > absY) applyMove(dx > 0 ? 'right' : 'left');
+    else applyMove(dy > 0 ? 'down' : 'up');
   };
 
   const highestTile = getHighestTile(board);
@@ -205,7 +224,7 @@ export function Game2048({
     <>
       <TopBar
         title="2048 Merge"
-        subtitle="Swipe or tap arrows"
+        subtitle={size === 5 ? '5×5 Zen Mode' : 'Classic 4×4'}
         onBack={onBack}
         settings={settings}
         onToggleTheme={onToggleTheme}
@@ -214,6 +233,27 @@ export function Game2048({
       />
 
       <div className="g2048-body">
+        <div className="su-top-strip">
+          <div className="su-diff-switch" role="tablist" aria-label="2048 board size">
+            {([4, 5] as Grid2048Size[]).map((s) => (
+              <button
+                key={s}
+                type="button"
+                role="tab"
+                id={`g2048-size-${s}`}
+                aria-selected={size === s}
+                className={`su-diff-btn ${size === s ? 'active' : ''}`}
+                onClick={() => onChangeSize(s)}
+              >
+                {s === 4 ? '4×4' : '5×5 Zen'}
+              </button>
+            ))}
+          </div>
+          <span className="timer-pill tabular">
+            <Trophy size={13} /> Best {bestScore}
+          </span>
+        </div>
+
         <div className="bp-score-strip">
           <div className="bp-score-box">
             <span className="bp-score-label">Score</span>
@@ -228,9 +268,7 @@ export function Game2048({
             </span>
           </div>
           <div className="bp-score-box right">
-            <span className="bp-score-label">
-              <Trophy size={11} /> Best
-            </span>
+            <span className="bp-score-label">Best</span>
             <span className="bp-score-value tabular" id="g2048-best">
               {bestScore}
             </span>
@@ -239,10 +277,14 @@ export function Game2048({
 
         <div className="g2048-stage">
           <div
-            className="g2048-board"
+            className={`g2048-board ${size === 5 ? 'size-5' : ''}`}
             id="g2048-board"
             role="grid"
-            aria-label="4 by 4 2048 board"
+            aria-label={`${size} by ${size} 2048 board`}
+            style={{
+              gridTemplateColumns: `repeat(${size}, 1fr)`,
+              gridTemplateRows: `repeat(${size}, 1fr)`,
+            }}
             onPointerDown={handlePointerDown}
             onPointerUp={handlePointerUp}
             onPointerCancel={() => {
@@ -279,7 +321,6 @@ export function Game2048({
           </div>
         </div>
 
-        {/* Bottom Controls: Undo / Compact D-Pad / New */}
         <div className="g2048-controls">
           <button
             type="button"

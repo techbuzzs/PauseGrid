@@ -382,3 +382,22 @@ export function arePeers(r1: number, c1: number, r2: number, c2: number): boolea
     (Math.floor(r1 / 3) === Math.floor(r2 / 3) && Math.floor(c1 / 3) === Math.floor(c2 / 3))
   );
 }
+
+/** Computes legal candidate digits (1..9) for every empty cell on the board. */
+export function computeAllCandidates(board: number[][]): number[][][] {
+  const { rows, cols, boxes } = getPeerMasks(board);
+  const notes = createEmptyNotes();
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      if (board[r][c] !== 0) continue;
+      const used = rows[r] | cols[c] | boxes[Math.floor(r / 3) * 3 + Math.floor(c / 3)];
+      const cands: number[] = [];
+      for (let d = 1; d <= 9; d++) {
+        if (!(used & (1 << d))) cands.push(d);
+      }
+      notes[r][c] = cands;
+    }
+  }
+  return notes;
+}
+

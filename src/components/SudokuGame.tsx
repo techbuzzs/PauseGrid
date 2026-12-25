@@ -1,7 +1,7 @@
-import { Clock, Eraser, Lightbulb, Pencil, Undo2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, Eraser, Lightbulb, Pencil, Sparkles, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTimer } from '../hooks/useTimer';
-import { formatDuration, getTodayKey } from '../lib/date';
+import { formatDateDisplay, formatDuration, getPreviousDateKey, getTodayKey } from '../lib/date';
 import { feedback } from '../lib/feedback';
 import {
   getActiveStreak,
@@ -15,6 +15,7 @@ import {
   arePeers,
   cloneGrid,
   cloneNotes,
+  computeAllCandidates,
   countDigitOnBoard,
   createEmptyNotes,
   findConflicts,
@@ -45,13 +46,16 @@ export function SudokuGame({
   onToggleHaptics,
 }: SudokuGameProps) {
   const [difficulty, setDifficulty] = useState<SudokuDifficulty>(initialDifficulty);
+  const [activeDateKey, setActiveDateKey] = useState<string>(dateKey);
 
   return (
     <SudokuSession
-      key={`${dateKey}-${difficulty}`}
+      key={`${activeDateKey}-${difficulty}`}
       difficulty={difficulty}
       onChangeDifficulty={setDifficulty}
-      dateKey={dateKey}
+      dateKey={activeDateKey}
+      todayKey={dateKey}
+      onChangeDateKey={setActiveDateKey}
       settings={settings}
       onBack={onBack}
       onToggleTheme={onToggleTheme}
@@ -65,6 +69,8 @@ interface SudokuSessionProps {
   difficulty: SudokuDifficulty;
   onChangeDifficulty: (diff: SudokuDifficulty) => void;
   dateKey: string;
+  todayKey: string;
+  onChangeDateKey: (nextDateKey: string) => void;
   settings: AppSettings;
   onBack: () => void;
   onToggleTheme: () => void;
@@ -76,6 +82,8 @@ function SudokuSession({
   difficulty,
   onChangeDifficulty,
   dateKey,
+  todayKey,
+  onChangeDateKey,
   settings,
   onBack,
   onToggleTheme,
@@ -415,6 +423,43 @@ function SudokuSession({
       {toast && <div className="toast">{toast}</div>}
 
       <div className="su-body">
+        <div className="su-date-row">
+          <button
+            type="button"
+            id="btn-su-prev-date"
+            className="ws-nav-arrow"
+            onClick={() => {
+              feedback('tap', 'light');
+              onChangeDateKey(getPreviousDateKey(dateKey));
+            }}
+            aria-label="Previous day Sudoku"
+          >
+            <ChevronLeft size={16} />
+          </button>
+          <span className="su-date-label">
+            {dateKey === todayKey ? `Today · ${formatDateDisplay(dateKey)}` : formatDateDisplay(dateKey)}
+          </span>
+          <button
+            type="button"
+            id="btn-su-next-date"
+            className="ws-nav-arrow"
+            disabled={dateKey >= todayKey}
+            onClick={() => {
+              const d = new Date(
+                Number(dateKey.slice(0, 4)),
+                Number(dateKey.slice(4, 6)) - 1,
+                Number(dateKey.slice(6, 8))
+              );
+              d.setDate(d.getDate() + 1);
+              feedback('tap', 'light');
+              onChangeDateKey(getTodayKey(d));
+            }}
+            aria-label="Next day Sudoku"
+          >
+            <ChevronRight size={16} />
+          </button>
+        </div>
+
         <div className="su-top-strip">
           <div className="su-diff-switch" role="tablist" aria-label="Sudoku difficulty">
             {(['easy', 'medium', 'hard'] as SudokuDifficulty[]).map((diff) => (
@@ -520,7 +565,7 @@ function SudokuSession({
 
         {/* Bottom Controls & Number Pad */}
         <div className="su-controls">
-          <div className="su-tool-row">
+          <div className="su-tool-row five">
             <button
               type="button"
               id="btn-su-undo"
@@ -528,7 +573,7 @@ function SudokuSession({
               onClick={handleUndo}
               disabled={history.length === 0 || completed}
             >
-              <Undo2 size={18} />
+              <Undo2 size={17} />
               Undo
             </button>
 
@@ -539,7 +584,7 @@ function SudokuSession({
               onClick={handleErase}
               disabled={completed}
             >
-              <Eraser size={18} />
+              <Eraser size={17} />
               Erase
             </button>
 
@@ -554,8 +599,23 @@ function SudokuSession({
               }}
             >
               <span className="notes-badge">{notesMode ? 'ON' : 'OFF'}</span>
-              <Pencil size={18} />
+              <Pencil size={17} />
               Notes
+            </button>
+
+            <button
+              type="button"
+              id="btn-su-auto-notes"
+              className="su-tool-btn"
+              disabled={completed}
+              onClick={() => {
+                setNotes(computeAllCandidates(board));
+                feedback('check-ok', 'light');
+                showToast('Pencil notes filled');
+              }}
+            >
+              <Sparkles size={17} />
+              Auto
             </button>
 
             <button
@@ -565,7 +625,7 @@ function SudokuSession({
               onClick={handleHint}
               disabled={completed}
             >
-              <Lightbulb size={18} />
+              <Lightbulb size={17} />
               Hint
             </button>
           </div>

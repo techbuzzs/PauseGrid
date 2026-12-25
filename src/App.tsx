@@ -5,7 +5,11 @@ import { CrosswordArchive } from './components/CrosswordArchive';
 import { CrosswordGame } from './components/CrosswordGame';
 import { Game2048 } from './components/Game2048';
 import { HomeHub } from './components/HomeHub';
+import { MinesweeperGame } from './components/MinesweeperGame';
+import { NonogramGame } from './components/NonogramGame';
+import { PwaUpdateToast } from './components/PwaUpdateToast';
 import { SudokuGame } from './components/SudokuGame';
+import { WordSearchArchive } from './components/WordSearchArchive';
 import { WordSearchGame } from './components/WordSearchGame';
 import { useSettings } from './hooks/useSettings';
 import { getDailyCrossword } from './lib/crossword';
@@ -13,7 +17,7 @@ import { getTodayKey } from './lib/date';
 import type { Screen } from './types/game';
 
 export default function App() {
-  const { settings, toggleTheme, toggleAudio, toggleHaptics } = useSettings();
+  const { settings, toggleTheme, toggleAudio, toggleHaptics, updateSettings } = useSettings();
   const [screen, setScreen] = useState<Screen>({ view: 'home' });
   const todayKey = useMemo(() => getTodayKey(), []);
   const dailyCrossword = useMemo(() => getDailyCrossword(todayKey), [todayKey]);
@@ -41,7 +45,6 @@ export default function App() {
     }
   }, []);
 
-  // Support Android hardware back gesture and browser back button
   useEffect(() => {
     const onPopState = () => {
       handlingPopRef.current = true;
@@ -64,10 +67,14 @@ export default function App() {
     screen.view === 'block-puzzle' ||
     screen.view === 'bubble-shooter' ||
     screen.view === '2048' ||
-    screen.view === 'word-search';
+    screen.view === 'word-search' ||
+    screen.view === 'nonogram' ||
+    screen.view === 'minesweeper';
 
   return (
     <div className={`app-shell ${isGameLocked ? 'game-locked' : ''}`}>
+      <PwaUpdateToast />
+
       {screen.view === 'home' && (
         <HomeHub
           todayKey={todayKey}
@@ -76,6 +83,7 @@ export default function App() {
           onToggleTheme={toggleTheme}
           onToggleAudio={toggleAudio}
           onToggleHaptics={toggleHaptics}
+          onUpdateSettings={updateSettings}
         />
       )}
 
@@ -154,6 +162,44 @@ export default function App() {
           initialThemeId={screen.themeId}
           initialIsDaily={screen.isDaily ?? true}
           todayKey={todayKey}
+          settings={settings}
+          onBack={goHome}
+          onOpenArchive={() => navigate({ view: 'word-search-archive' })}
+          onToggleTheme={toggleTheme}
+          onToggleAudio={toggleAudio}
+          onToggleHaptics={toggleHaptics}
+        />
+      )}
+
+      {screen.view === 'word-search-archive' && (
+        <WordSearchArchive
+          todayKey={todayKey}
+          settings={settings}
+          onBack={goHome}
+          onSelectTheme={(themeId, isDaily) =>
+            navigate({ view: 'word-search', themeId, isDaily })
+          }
+          onToggleTheme={toggleTheme}
+          onToggleAudio={toggleAudio}
+          onToggleHaptics={toggleHaptics}
+        />
+      )}
+
+      {screen.view === 'nonogram' && (
+        <NonogramGame
+          initialSize={screen.size ?? 5}
+          dateKey={screen.dateKey ?? todayKey}
+          settings={settings}
+          onBack={goHome}
+          onToggleTheme={toggleTheme}
+          onToggleAudio={toggleAudio}
+          onToggleHaptics={toggleHaptics}
+        />
+      )}
+
+      {screen.view === 'minesweeper' && (
+        <MinesweeperGame
+          initialDifficulty={screen.difficulty ?? 'easy'}
           settings={settings}
           onBack={goHome}
           onToggleTheme={toggleTheme}

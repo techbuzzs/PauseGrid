@@ -141,7 +141,8 @@ function drawBubble(
   r: number,
   color: BubbleColorId,
   theme: 'light' | 'dark',
-  alpha = 1
+  alpha = 1,
+  showSymbol = true
 ) {
   const pal = BUBBLE_PALETTE[theme][color];
   ctx.save();
@@ -163,6 +164,48 @@ function drawBubble(
   ctx.ellipse(x - r * 0.3, y - r * 0.34, r * 0.28, r * 0.15, -0.65, 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(255,255,255,0.45)';
   ctx.fill();
+
+  // Subtle geometric emblem for colorblind accessibility
+  if (showSymbol) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+    ctx.fillStyle = 'rgba(255,255,255,0.68)';
+    ctx.lineWidth = 1.75;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const s = r * 0.32;
+    ctx.beginPath();
+    if (color === 0) {
+      // Solid dot
+      ctx.arc(x, y + 1, s * 0.55, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (color === 1) {
+      // Ring
+      ctx.arc(x, y + 1, s * 0.82, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (color === 2) {
+      // Triangle
+      ctx.moveTo(x, y + 1 - s);
+      ctx.lineTo(x + s * 0.92, y + 1 + s * 0.72);
+      ctx.lineTo(x - s * 0.92, y + 1 + s * 0.72);
+      ctx.closePath();
+      ctx.stroke();
+    } else if (color === 3) {
+      // Diamond
+      ctx.moveTo(x, y + 1 - s);
+      ctx.lineTo(x + s * 0.85, y + 1);
+      ctx.lineTo(x, y + 1 + s);
+      ctx.lineTo(x - s * 0.85, y + 1);
+      ctx.closePath();
+      ctx.stroke();
+    } else {
+      // Plus
+      ctx.moveTo(x - s * 0.8, y + 1);
+      ctx.lineTo(x + s * 0.8, y + 1);
+      ctx.moveTo(x, y + 1 - s * 0.8);
+      ctx.lineTo(x, y + 1 + s * 0.8);
+      ctx.stroke();
+    }
+  }
   ctx.restore();
 }
 
@@ -177,6 +220,7 @@ export function BubbleShooterGame({
   const simRef = useRef<SimState>(initialSim);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const themeRef = useRef<'light' | 'dark'>(settings.theme);
+  const symbolsRef = useRef<boolean>(settings.colorblindSymbols !== false);
 
   const [hud, setHud] = useState(() => ({
     score: initialSim.score,
@@ -192,7 +236,8 @@ export function BubbleShooterGame({
 
   useEffect(() => {
     themeRef.current = settings.theme;
-  }, [settings.theme]);
+    symbolsRef.current = settings.colorblindSymbols !== false;
+  }, [settings.theme, settings.colorblindSymbols]);
 
   const syncHudAndPersist = useCallback((poppedAdded = 0) => {
     const s = simRef.current;
@@ -453,19 +498,20 @@ export function BubbleShooterGame({
       }
 
       // Draw placed bubbles
+      const showSym = symbolsRef.current;
       for (let r = 0; r < BUBBLE_MAX_ROWS; r++) {
         const cols = colsForRow(r);
         for (let c = 0; c < cols; c++) {
           const cell = s.grid[r][c];
           if (cell === null) continue;
           const pos = cellCenter(r, c);
-          drawBubble(ctx, pos.x, pos.y, BUBBLE_RADIUS, cell, theme);
+          drawBubble(ctx, pos.x, pos.y, BUBBLE_RADIUS, cell, theme, 1, showSym);
         }
       }
 
       // Draw falling bubbles
       for (const fb of s.falling) {
-        drawBubble(ctx, fb.x, fb.y, BUBBLE_RADIUS - 1, fb.color, theme, 0.9);
+        drawBubble(ctx, fb.x, fb.y, BUBBLE_RADIUS - 1, fb.color, theme, 0.9, showSym);
       }
 
       // Draw pop particles
@@ -492,9 +538,9 @@ export function BubbleShooterGame({
 
       // Current loaded bubble or flying bubble
       if (s.flying) {
-        drawBubble(ctx, s.flying.x, s.flying.y, BUBBLE_RADIUS, s.flying.color, theme);
+        drawBubble(ctx, s.flying.x, s.flying.y, BUBBLE_RADIUS, s.flying.color, theme, 1, showSym);
       } else if (!s.gameOver && !s.levelCleared) {
-        drawBubble(ctx, SHOOTER_X, SHOOTER_Y, BUBBLE_RADIUS, s.currentColor, theme);
+        drawBubble(ctx, SHOOTER_X, SHOOTER_Y, BUBBLE_RADIUS, s.currentColor, theme, 1, showSym);
       }
 
       rafId = window.requestAnimationFrame(frame);

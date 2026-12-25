@@ -2363,5 +2363,464 @@ button:focus-visible {
   color: #ffffff;
 }
 
+.stats-notice {
+  background-color: var(--sage-soft);
+  color: var(--sage);
+  border-radius: 11px;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.stats-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stats-backup-row {
+  display: flex;
+  gap: 8px;
+}
+
+/* ---------- 28-Day Streak Heatmap ---------- */
+.heatmap-card {
+  background-color: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.heatmap-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.freeze-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--slate);
+  background-color: var(--slate-soft);
+  padding: 2px 7px;
+  border-radius: 999px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.68rem;
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 4px;
+}
+
+.hm-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 4px;
+  background-color: var(--bg-muted);
+}
+
+.hm-cell.hm-1 { background-color: rgba(42, 107, 88, 0.28); }
+.hm-cell.hm-2 { background-color: rgba(42, 107, 88, 0.52); }
+.hm-cell.hm-3 { background-color: rgba(42, 107, 88, 0.76); }
+.hm-cell.hm-4 { background-color: var(--sage); }
+
+[data-theme='dark'] .hm-cell.hm-1 { background-color: rgba(105, 181, 157, 0.26); }
+[data-theme='dark'] .hm-cell.hm-2 { background-color: rgba(105, 181, 157, 0.48); }
+[data-theme='dark'] .hm-cell.hm-3 { background-color: rgba(105, 181, 157, 0.72); }
+[data-theme='dark'] .hm-cell.hm-4 { background-color: var(--sage); }
+
+.hm-cell.today {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+/* ---------- PWA Update Toast ---------- */
+.pwa-update-toast {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom) + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--ink);
+  color: var(--bg-app);
+  border-radius: 999px;
+  padding: 7px 8px 7px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow-md);
+  z-index: 100;
+  white-space: nowrap;
+}
+
+.pwa-refresh-btn {
+  background-color: var(--sage);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pwa-dismiss-btn {
+  color: var(--bg-app);
+  opacity: 0.7;
+  font-size: 1.1rem;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- Crossword Clue Overview Sheet ---------- */
+.cw-clues-sheet {
+  align-items: stretch;
+  text-align: left;
+  max-height: 82dvh;
+  overflow-y: auto;
+  gap: 12px;
+}
+
+.cw-clues-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cw-clues-heading {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sage);
+}
+
+.cw-clue-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background-color: var(--bg-app);
+  border: 1px solid var(--border);
+  text-align: left;
+  font-size: 0.84rem;
+  color: var(--ink);
+}
+
+.cw-clue-row.active {
+  background-color: var(--sage-soft);
+  border-color: var(--sage);
+}
+
+.cw-clue-row.filled {
+  opacity: 0.62;
+}
+
+.cw-clue-row-num {
+  font-weight: 800;
+  color: var(--sage);
+  min-width: 24px;
+}
+
+.cw-clue-row-text {
+  line-height: 1.3;
+}
+
+/* ---------- Sudoku v4 Extras ---------- */
+.su-date-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.su-date-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  min-width: 128px;
+  text-align: center;
+}
+
+.su-tool-row.five {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.g2048-board.size-5 {
+  gap: 7px;
+  padding: 8px;
+}
+
+.g2048-board.size-5 .g2048-cell {
+  font-size: clamp(1rem, 4.4vw, 1.35rem);
+  border-radius: 10px;
+}
+
+/* ---------- Wave 4 Home Tiles ---------- */
+.game-tile.nonogram {
+  background-color: var(--amber-soft);
+  color: var(--amber);
+}
+
+.btn-amber {
+  background-color: var(--amber);
+  color: #ffffff;
+  flex: 1;
+}
+
+.btn-amber:hover {
+  filter: brightness(0.94);
+}
+
+.game-tile.mines {
+  background-color: var(--slate-soft);
+  color: var(--slate);
+}
+
+/* ---------- Nonogram (Wave 4) ---------- */
+.ng-body,
+.ms-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 12px 14px;
+  gap: 10px;
+}
+
+.ng-stage,
+.ms-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ng-grid-layout {
+  width: min(100%, 364px);
+  display: grid;
+  background-color: var(--bg-card);
+  border: 2px solid var(--border-strong);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  touch-action: none;
+}
+
+.ng-row-contents {
+  display: contents;
+}
+
+.ng-corner {
+  background-color: var(--bg-muted);
+  border-right: 1.5px solid var(--border-strong);
+  border-bottom: 1.5px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ng-col-clue {
+  background-color: var(--bg-muted);
+  border-right: 1px solid var(--border);
+  border-bottom: 1.5px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 4px 1px;
+  gap: 1px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.05;
+}
+
+.ng-grid-layout.size-10 .ng-col-clue {
+  font-size: 0.6rem;
+}
+
+.ng-row-clue {
+  background-color: var(--bg-muted);
+  border-right: 1.5px solid var(--border-strong);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 6px;
+  gap: 4px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ng-grid-layout.size-10 .ng-row-clue {
+  font-size: 0.6rem;
+  gap: 2.5px;
+  padding: 0 4px;
+}
+
+.ng-col-clue.done,
+.ng-row-clue.done {
+  color: var(--ink-muted);
+  opacity: 0.48;
+  text-decoration: line-through;
+}
+
+.ng-cell {
+  aspect-ratio: 1 / 1;
+  background-color: var(--bg-card);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-muted);
+  transition: background-color 0.08s ease;
+}
+
+.ng-cell.filled {
+  background-color: var(--amber);
+}
+
+.ng-cell.marked {
+  background-color: var(--bg-app);
+  color: var(--ink-muted);
+}
+
+.ng-cell.thick-right {
+  border-right: 2px solid var(--ink-secondary);
+}
+
+.ng-cell.thick-bottom {
+  border-bottom: 2px solid var(--ink-secondary);
+}
+
+.ng-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ng-mode-pair {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.ng-mode-btn {
+  background-color: var(--bg-card);
+  color: var(--ink-secondary);
+  border: 1.5px solid var(--border);
+}
+
+.ng-mode-btn.active {
+  background-color: var(--amber-soft);
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+.ng-mode-btn.active.flag {
+  background-color: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.ng-util-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ---------- Minesweeper (Wave 4) ---------- */
+.ms-board {
+  width: min(100%, 364px, calc(100dvh - 280px));
+  display: grid;
+  gap: 3px;
+  padding: 6px;
+  background-color: var(--bg-muted);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.ms-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 800;
+  transition: transform 0.08s ease, background-color 0.1s ease;
+}
+
+.ms-cell.hidden {
+  background-color: var(--bg-card);
+  box-shadow: inset 0 -2px 0 var(--border-strong);
+}
+
+.ms-cell.hidden:active {
+  transform: scale(0.94);
+}
+
+.ms-cell.flagged {
+  background-color: var(--danger-soft);
+  color: var(--danger);
+  box-shadow: inset 0 -2px 0 rgba(181, 69, 66, 0.28);
+}
+
+.ms-cell.revealed {
+  background-color: var(--bg-app);
+  box-shadow: none;
+}
+
+.ms-cell.mine {
+  background-color: var(--danger-soft);
+  color: var(--danger);
+}
+
+.ms-n-1 { color: var(--slate); }
+.ms-n-2 { color: var(--sage); }
+.ms-n-3 { color: var(--danger); }
+.ms-n-4 { color: #546a7b; }
+.ms-n-5 { color: var(--amber); }
+.ms-n-6 { color: #3a7578; }
+.ms-n-7 { color: var(--ink); }
+.ms-n-8 { color: var(--ink-muted); }
+
+.ms-best-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+
 
 
