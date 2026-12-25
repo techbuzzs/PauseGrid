@@ -6,10 +6,14 @@ import type {
   BubbleShooterStats,
   CrosswordProgress,
   CrosswordStats,
+  Game2048Progress,
+  Game2048Stats,
   StreakStats,
   SudokuDifficulty,
   SudokuProgress,
   SudokuStats,
+  WordSearchProgress,
+  WordSearchStats,
 } from '../types/game';
 import { getPreviousDateKey, getTodayKey } from './date';
 
@@ -24,6 +28,10 @@ const KEYS = {
   blockStats: 'pausegrid:block:stats:v1',
   bubbleProgress: 'pausegrid:bubble:prog:v1',
   bubbleStats: 'pausegrid:bubble:stats:v1',
+  game2048Progress: 'pausegrid:2048:prog:v1',
+  game2048Stats: 'pausegrid:2048:stats:v1',
+  wordSearchProgressPrefix: 'pausegrid:ws:prog:',
+  wordSearchStats: 'pausegrid:ws:stats:v1',
 } as const;
 
 function readJson<T>(key: string, fallback: T): T {
@@ -219,10 +227,13 @@ export function loadCombinedStreak(todayKey: string = getTodayKey()): {
   });
   const cw = loadCrosswordStats();
   const su = loadSudokuStats();
-  const mergedDates = Array.from(new Set([...hub.completedDates, ...cw.completedDates, ...su.completedDates])).sort();
+  const ws = loadWordSearchStats();
+  const mergedDates = Array.from(
+    new Set([...hub.completedDates, ...cw.completedDates, ...su.completedDates, ...ws.completedDates])
+  ).sort();
   const merged: StreakStats = {
     currentStreak: hub.currentStreak,
-    bestStreak: Math.max(hub.bestStreak, cw.bestStreak, su.bestStreak),
+    bestStreak: Math.max(hub.bestStreak, cw.bestStreak, su.bestStreak, ws.bestStreak),
     lastCompletedDate: mergedDates.length ? mergedDates[mergedDates.length - 1] : null,
     completedDates: mergedDates,
   };
@@ -303,4 +314,82 @@ export function recordBubbleStats(score: number, level: number, poppedAdded: num
   writeJson(KEYS.bubbleStats, next);
   return next;
 }
+
+/* ---------- 2048 (Wave 3) ---------- */
+export function load2048Progress(): Game2048Progress | null {
+  return readJson<Game2048Progress | null>(KEYS.game2048Progress, null);
+}
+
+export function save2048Progress(progress: Game2048Progress | null): void {
+  if (progress === null) {
+    try {
+      localStorage.removeItem(KEYS.game2048Progress);
+    } catch {
+      // Ignore
+    }
+    return;
+  }
+  writeJson(KEYS.game2048Progress, progress);
+}
+
+export function load2048Stats(): Game2048Stats {
+  return readJson<Game2048Stats>(KEYS.game2048Stats, {
+    bestScore: 0,
+    highestTile: 0,
+    totalWins: 0,
+  });
+}
+
+export function record2048Stats(score: number, highestTile: number, reached2048Now: boolean): Game2048Stats {
+  const prev = load2048Stats();
+  const next: Game2048Stats = {
+    bestScore: Math.max(prev.bestScore, score),
+    highestTile: Math.max(prev.highestTile, highestTile),
+    totalWins: prev.totalWins + (reached2048Now ? 1 : 0),
+  };
+  writeJson(KEYS.game2048Stats, next);
+  return next;
+}
+
+/* ---------- Word Search (Wave 3) ---------- */
+export function loadWordSearchProgress(puzzleKey: string): WordSearchProgress | null {
+  return readJson<WordSearchProgress | null>(`${KEYS.wordSearchProgressPrefix}${puzzleKey}`, null);
+}
+
+export function saveWordSearchProgress(progress: WordSearchProgress): void {
+  writeJson(`${KEYS.wordSearchProgressPrefix}${progress.puzzleKey}`, progress);
+}
+
+export function loadWordSearchStats(): WordSearchStats {
+  return readJson<WordSearchStats>(KEYS.wordSearchStats, {
+    currentStreak: 0,
+    bestStreak: 0,
+    lastCompletedDate: null,
+    completedDates: [],
+    totalSolved: 0,
+    bestTimeSeconds: null,
+  });
+}
+
+export function recordWordSearchWin(
+  elapsedSeconds: number,
+  isDaily: boolean,
+  dateKey: string = getTodayKey()
+): WordSearchStats {
+  const prev = loadWordSearchStats();
+  const baseStreak = isDaily ? updateStreak(prev, dateKey) : prev;
+  const bestTimeSeconds =
+    prev.bestTimeSeconds === null ? elapsedSeconds : Math.min(prev.bestTimeSeconds, elapsedSeconds);
+  const next: WordSearchStats = {
+    ...baseStreak,
+    totalSolved: prev.totalSolved + 1,
+    bestTimeSeconds,
+  };
+  writeJson(KEYS.wordSearchStats, next);
+  if (isDaily) {
+    recordHubDailyActivity(dateKey);
+  }
+  return next;
+}
+
 

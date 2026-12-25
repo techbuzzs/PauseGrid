@@ -6,7 +6,9 @@ export type Screen =
   | { view: 'crossword-archive' }
   | { view: 'sudoku'; difficulty?: SudokuDifficulty; dateKey?: string }
   | { view: 'block-puzzle' }
-  | { view: 'bubble-shooter' };
+  | { view: 'bubble-shooter' }
+  | { view: '2048' }
+  | { view: 'word-search'; themeId?: string; isDaily?: boolean };
 
 export interface AppSettings {
   theme: ThemeMode;
@@ -152,4 +154,64 @@ export interface BubbleShooterStats {
   bestLevel: number;
   totalPopped: number;
 }
+
+/* ---------- 2048 (Wave 3) ---------- */
+export type MoveDirection = 'up' | 'down' | 'left' | 'right';
+
+export interface Game2048Snapshot {
+  board: number[][]; // 4x4 (0 = empty)
+  score: number;
+}
+
+export interface Game2048Progress {
+  board: number[][];
+  score: number;
+  history: Game2048Snapshot[];
+  won: boolean;
+  keepPlaying: boolean;
+  gameOver: boolean;
+}
+
+export interface Game2048Stats {
+  bestScore: number;
+  highestTile: number;
+  totalWins: number;
+}
+
+/* ---------- Word Search (Wave 3) ---------- */
+export interface WordSearchTheme {
+  id: string;
+  title: string;
+  words: string[];
+}
+
+export interface WordSearchPlacedWord {
+  word: string;
+  cells: Array<[number, number]>;
+  colorIdx: number;
+}
+
+export interface WordSearchPuzzle {
+  id: string;
+  title: string;
+  size: number;
+  grid: string[][];
+  placed: WordSearchPlacedWord[];
+}
+
+export interface WordSearchProgress {
+  puzzleKey: string;
+  foundWords: string[];
+  elapsedSeconds: number;
+  hintsUsed: number;
+  completed: boolean;
+  isDaily: boolean;
+  dateKey?: string;
+}
+
+export interface WordSearchStats extends StreakStats {
+  totalSolved: number;
+  bestTimeSeconds: number | null;
+}
+
 

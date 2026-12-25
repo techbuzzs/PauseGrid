@@ -4,9 +4,11 @@ import {
   Circle,
   Clock,
   Flame,
+  Grid2X2,
   Grid3X3,
   LayoutGrid,
   Play,
+  Search,
   Vibrate,
   Volume2,
   VolumeX,
@@ -17,6 +19,8 @@ import { formatDateDisplay, formatDuration } from '../lib/date';
 import { feedback } from '../lib/feedback';
 import {
   getActiveStreak,
+  load2048Progress,
+  load2048Stats,
   loadBlockProgress,
   loadBlockStats,
   loadBubbleProgress,
@@ -26,8 +30,11 @@ import {
   loadCrosswordStats,
   loadSudokuProgress,
   loadSudokuStats,
+  loadWordSearchProgress,
+  loadWordSearchStats,
 } from '../lib/storage';
 import { DIFFICULTY_LABEL } from '../lib/sudoku';
+import { getDailyWordSearchTheme } from '../lib/wordSearch';
 import type { AppSettings, Screen, SudokuDifficulty } from '../types/game';
 import { TopBar } from './TopBar';
 
@@ -67,6 +74,13 @@ export function HomeHub({
   const suDoneToday = suStats.completedDates.includes(todayKey);
   const suInProgress = Boolean(suSelectedProgress && !suSelectedProgress.completed);
 
+  const dailyWs = getDailyWordSearchTheme(todayKey);
+  const wsProg = loadWordSearchProgress(`daily-${todayKey}`);
+  const wsStats = loadWordSearchStats();
+  const wsStreak = getActiveStreak(wsStats, todayKey);
+  const wsDoneToday = wsStats.completedDates.includes(todayKey) || Boolean(wsProg?.completed && wsProg.dateKey === todayKey);
+  const wsInProgress = Boolean(wsProg && !wsProg.completed && wsProg.foundWords.length > 0);
+
   const blockStats = loadBlockStats();
   const blockProg = loadBlockProgress();
   const blockInProgress = Boolean(blockProg && !blockProg.gameOver && blockProg.score > 0);
@@ -75,35 +89,15 @@ export function HomeHub({
   const bubbleProg = loadBubbleProgress();
   const bubbleInProgress = Boolean(bubbleProg && !bubbleProg.gameOver && bubbleProg.score > 0);
 
+  const g2048Stats = load2048Stats();
+  const g2048Prog = load2048Progress();
+  const g2048InProgress = Boolean(g2048Prog && !g2048Prog.gameOver && g2048Prog.score > 0);
+
   const combined = loadCombinedStreak(todayKey);
-  const dailyDoneCount = (cwDoneToday ? 1 : 0) + (suDoneToday ? 1 : 0);
+  const dailyTotal = 3;
+  const dailyDoneCount = (cwDoneToday ? 1 : 0) + (suDoneToday ? 1 : 0) + (wsDoneToday ? 1 : 0);
   const bestSudokuTime =
     suStats.bestTimes[sudokuDiff] !== undefined ? formatDuration(suStats.bestTimes[sudokuDiff]!) : '—';
-
-  const openCrosswordDaily = () => {
-    feedback('tap', 'light');
-    onNavigate({ view: 'crossword', puzzleId: dailyCw.id, isDaily: true });
-  };
-
-  const openCrosswordArchive = () => {
-    feedback('tap', 'light');
-    onNavigate({ view: 'crossword-archive' });
-  };
-
-  const openSudokuDaily = () => {
-    feedback('tap', 'light');
-    onNavigate({ view: 'sudoku', difficulty: sudokuDiff, dateKey: todayKey });
-  };
-
-  const openBlockPuzzle = () => {
-    feedback('tap', 'light');
-    onNavigate({ view: 'block-puzzle' });
-  };
-
-  const openBubbleShooter = () => {
-    feedback('tap', 'light');
-    onNavigate({ view: 'bubble-shooter' });
-  };
 
   return (
     <>
@@ -122,11 +116,11 @@ export function HomeHub({
             <div>
               <div className="date-label">{formatDateDisplay(todayKey)}</div>
               <h2 className="daily-heading">
-                {dailyDoneCount === 2
+                {dailyDoneCount === dailyTotal
                   ? 'Daily pause complete'
-                  : dailyDoneCount === 1
-                    ? 'One puzzle to go today'
-                    : 'Today’s calm challenge'}
+                  : dailyDoneCount === 0
+                    ? 'Today’s calm challenge'
+                    : `${dailyTotal - dailyDoneCount} daily ${dailyTotal - dailyDoneCount === 1 ? 'puzzle' : 'puzzles'} left`}
               </h2>
             </div>
             <div className="streak-chip tabular" aria-label={`Total streak ${combined.current} days`}>
@@ -136,10 +130,18 @@ export function HomeHub({
           </div>
 
           <div className="progress-row">
-            <div className="progress-track" role="progressbar" aria-valuenow={dailyDoneCount} aria-valuemin={0} aria-valuemax={2}>
-              <div className="progress-fill" style={{ width: `${(dailyDoneCount / 2) * 100}%` }} />
+            <div
+              className="progress-track"
+              role="progressbar"
+              aria-valuenow={dailyDoneCount}
+              aria-valuemin={0}
+              aria-valuemax={dailyTotal}
+            >
+              <div className="progress-fill" style={{ width: `${(dailyDoneCount / dailyTotal) * 100}%` }} />
             </div>
-            <span className="progress-meta tabular">{dailyDoneCount} / 2 done</span>
+            <span className="progress-meta tabular">
+              {dailyDoneCount} / {dailyTotal} done
+            </span>
           </div>
 
           <div className="daily-stats-strip">
@@ -148,23 +150,25 @@ export function HomeHub({
               <span className="stat-label">Best streak</span>
             </div>
             <div className="stat-cell">
-              <span className="stat-value tabular">{cwStats.totalSolved + suStats.totalSolved}</span>
+              <span className="stat-value tabular">
+                {cwStats.totalSolved + suStats.totalSolved + wsStats.totalSolved}
+              </span>
               <span className="stat-label">Solved total</span>
             </div>
             <div className="stat-cell">
               <span className="stat-value tabular">
-                {cwStreak > 0 || suStreak > 0 ? `${Math.max(cwStreak, suStreak)}d` : '0d'}
+                {Math.max(cwStreak, suStreak, wsStreak)}d
               </span>
               <span className="stat-label">Top game streak</span>
             </div>
           </div>
         </section>
 
-        {/* Active Wave 1 Games */}
+        {/* Daily Games */}
         <div className="section-header">
           <h3 className="section-title">Daily Games</h3>
           <span className="date-label" style={{ margin: 0 }}>
-            Offline ready
+            6 offline games
           </span>
         </div>
 
@@ -204,7 +208,15 @@ export function HomeHub({
               </div>
             </div>
             <div className="game-card-actions">
-              <button type="button" className="btn btn-sage" id="btn-play-crossword" onClick={openCrosswordDaily}>
+              <button
+                type="button"
+                className="btn btn-sage"
+                id="btn-play-crossword"
+                onClick={() => {
+                  feedback('tap', 'light');
+                  onNavigate({ view: 'crossword', puzzleId: dailyCw.id, isDaily: true });
+                }}
+              >
                 <Play size={16} fill="currentColor" />
                 {cwDoneToday ? 'Review Daily' : cwInProgress ? 'Resume Daily' : 'Play Daily'}
               </button>
@@ -212,7 +224,10 @@ export function HomeHub({
                 type="button"
                 className="btn btn-ghost"
                 id="btn-open-archive"
-                onClick={openCrosswordArchive}
+                onClick={() => {
+                  feedback('tap', 'light');
+                  onNavigate({ view: 'crossword-archive' });
+                }}
                 aria-label="Open crossword archive"
               >
                 <Archive size={16} />
@@ -271,7 +286,15 @@ export function HomeHub({
             </div>
 
             <div className="game-card-actions">
-              <button type="button" className="btn btn-slate" id="btn-play-sudoku" onClick={openSudokuDaily}>
+              <button
+                type="button"
+                className="btn btn-slate"
+                id="btn-play-sudoku"
+                onClick={() => {
+                  feedback('tap', 'light');
+                  onNavigate({ view: 'sudoku', difficulty: sudokuDiff, dateKey: todayKey });
+                }}
+              >
                 <Play size={16} fill="currentColor" />
                 {suSelectedProgress?.completed
                   ? `View ${DIFFICULTY_LABEL[sudokuDiff]}`
@@ -281,13 +304,53 @@ export function HomeHub({
               </button>
             </div>
           </article>
+
+          {/* Daily Word Search (Wave 3) */}
+          <article className="game-card">
+            <div className="game-card-main">
+              <div className="game-tile wordsearch" aria-hidden="true">
+                <Search size={26} strokeWidth={2.2} />
+              </div>
+              <div className="game-info">
+                <div className="game-title-row">
+                  <span className="game-title">Word Search</span>
+                  {wsDoneToday ? (
+                    <span className="status-badge done">
+                      <CheckCircle2 size={11} /> Done
+                    </span>
+                  ) : wsInProgress ? (
+                    <span className="status-badge progress tabular">
+                      {wsProg!.foundWords.length}/6
+                    </span>
+                  ) : null}
+                </div>
+                <div className="game-desc">
+                  Today: <strong>{dailyWs.title}</strong> · {wsStreak}d streak · 14 calm themes
+                </div>
+              </div>
+            </div>
+            <div className="game-card-actions">
+              <button
+                type="button"
+                className="btn btn-teal"
+                id="btn-play-word-search"
+                onClick={() => {
+                  feedback('tap', 'light');
+                  onNavigate({ view: 'word-search', themeId: dailyWs.id, isDaily: true });
+                }}
+              >
+                <Play size={16} fill="currentColor" />
+                {wsDoneToday ? 'Review Daily' : wsInProgress ? 'Resume Daily' : 'Play Daily'}
+              </button>
+            </div>
+          </article>
         </section>
 
-        {/* Wave 2 Relaxed Endless Games */}
+        {/* Relaxed Endless Games (Waves 2 & 3) */}
         <div className="section-header" style={{ marginTop: 4 }}>
           <h3 className="section-title">Relaxed Play</h3>
           <span className="date-label" style={{ margin: 0 }}>
-            Wave 2 · Endless
+            Endless calm
           </span>
         </div>
 
@@ -296,11 +359,14 @@ export function HomeHub({
             type="button"
             id="btn-play-block-puzzle"
             className="wave2-card"
-            onClick={openBlockPuzzle}
+            onClick={() => {
+              feedback('tap', 'light');
+              onNavigate({ view: 'block-puzzle' });
+            }}
           >
             <div className="wave2-card-top">
-              <div className="game-tile block" style={{ width: 46, height: 46, borderRadius: 13 }} aria-hidden="true">
-                <LayoutGrid size={22} />
+              <div className="game-tile block" style={{ width: 44, height: 44, borderRadius: 12 }} aria-hidden="true">
+                <LayoutGrid size={21} />
               </div>
               {blockInProgress ? (
                 <span className="status-badge progress tabular">{blockProg!.score}</span>
@@ -311,7 +377,7 @@ export function HomeHub({
             <div>
               <div className="soon-title">Block Puzzle</div>
               <div className="wave2-desc">
-                Relaxed 8×8 placement · Best <strong className="tabular">{blockStats.bestScore}</strong>
+                8×8 placement · Best <strong className="tabular">{blockStats.bestScore}</strong>
               </div>
             </div>
           </button>
@@ -320,11 +386,14 @@ export function HomeHub({
             type="button"
             id="btn-play-bubble-shooter"
             className="wave2-card"
-            onClick={openBubbleShooter}
+            onClick={() => {
+              feedback('tap', 'light');
+              onNavigate({ view: 'bubble-shooter' });
+            }}
           >
             <div className="wave2-card-top">
-              <div className="game-tile bubble" style={{ width: 46, height: 46, borderRadius: 13 }} aria-hidden="true">
-                <Circle size={22} strokeWidth={2.2} />
+              <div className="game-tile bubble" style={{ width: 44, height: 44, borderRadius: 12 }} aria-hidden="true">
+                <Circle size={21} strokeWidth={2.2} />
               </div>
               {bubbleInProgress ? (
                 <span className="status-badge progress tabular">Lv {bubbleProg!.level}</span>
@@ -336,6 +405,36 @@ export function HomeHub({
               <div className="soon-title">Bubble Shooter</div>
               <div className="wave2-desc">
                 Pastel bursts · Best <strong className="tabular">{bubbleStats.bestScore}</strong>
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            id="btn-play-2048"
+            className="wave2-card wave3-span"
+            onClick={() => {
+              feedback('tap', 'light');
+              onNavigate({ view: '2048' });
+            }}
+          >
+            <div className="wave3-wide-row">
+              <div className="game-tile g2048" style={{ width: 48, height: 48, borderRadius: 13 }} aria-hidden="true">
+                <Grid2X2 size={22} strokeWidth={2.2} />
+              </div>
+              <div className="game-info">
+                <div className="game-title-row">
+                  <span className="soon-title">2048 Merge</span>
+                  {g2048InProgress ? (
+                    <span className="status-badge progress tabular">{g2048Prog!.score}</span>
+                  ) : (
+                    <span className="status-badge done">Play</span>
+                  )}
+                </div>
+                <div className="wave2-desc">
+                  Calm 4×4 sliding merges with undo · Best <strong className="tabular">{g2048Stats.bestScore}</strong>
+                  {g2048Stats.highestTile > 0 ? ` · Peak ${g2048Stats.highestTile}` : ''}
+                </div>
               </div>
             </div>
           </button>
@@ -365,7 +464,7 @@ export function HomeHub({
               Haptics {settings.hapticsEnabled ? 'On' : 'Off'}
             </button>
           </div>
-          <span>v2.0 · Local only</span>
+          <span>v3.0 · Local only</span>
         </footer>
       </main>
     </>
