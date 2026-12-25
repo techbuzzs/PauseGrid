@@ -1,5 +1,9 @@
 import type {
   AppSettings,
+  BlockPuzzleProgress,
+  BlockPuzzleStats,
+  BubbleShooterProgress,
+  BubbleShooterStats,
   CrosswordProgress,
   CrosswordStats,
   StreakStats,
@@ -16,6 +20,10 @@ const KEYS = {
   sudokuProgressPrefix: 'pausegrid:su:prog:',
   sudokuStats: 'pausegrid:su:stats:v1',
   hubDailyDates: 'pausegrid:hub:daily:v1',
+  blockProgress: 'pausegrid:block:prog:v1',
+  blockStats: 'pausegrid:block:stats:v1',
+  bubbleProgress: 'pausegrid:bubble:prog:v1',
+  bubbleStats: 'pausegrid:bubble:stats:v1',
 } as const;
 
 function readJson<T>(key: string, fallback: T): T {
@@ -223,3 +231,76 @@ export function loadCombinedStreak(todayKey: string = getTodayKey()): {
     best: merged.bestStreak,
   };
 }
+
+/* ---------- Block Puzzle (Wave 2) ---------- */
+export function loadBlockProgress(): BlockPuzzleProgress | null {
+  return readJson<BlockPuzzleProgress | null>(KEYS.blockProgress, null);
+}
+
+export function saveBlockProgress(progress: BlockPuzzleProgress | null): void {
+  if (progress === null) {
+    try {
+      localStorage.removeItem(KEYS.blockProgress);
+    } catch {
+      // Ignore
+    }
+    return;
+  }
+  writeJson(KEYS.blockProgress, progress);
+}
+
+export function loadBlockStats(): BlockPuzzleStats {
+  return readJson<BlockPuzzleStats>(KEYS.blockStats, {
+    bestScore: 0,
+    totalGames: 0,
+    totalLinesCleared: 0,
+  });
+}
+
+export function recordBlockScore(score: number, linesClearedAdded: number, finishedGame: boolean): BlockPuzzleStats {
+  const prev = loadBlockStats();
+  const next: BlockPuzzleStats = {
+    bestScore: Math.max(prev.bestScore, score),
+    totalGames: prev.totalGames + (finishedGame ? 1 : 0),
+    totalLinesCleared: prev.totalLinesCleared + linesClearedAdded,
+  };
+  writeJson(KEYS.blockStats, next);
+  return next;
+}
+
+/* ---------- Bubble Shooter (Wave 2) ---------- */
+export function loadBubbleProgress(): BubbleShooterProgress | null {
+  return readJson<BubbleShooterProgress | null>(KEYS.bubbleProgress, null);
+}
+
+export function saveBubbleProgress(progress: BubbleShooterProgress | null): void {
+  if (progress === null) {
+    try {
+      localStorage.removeItem(KEYS.bubbleProgress);
+    } catch {
+      // Ignore
+    }
+    return;
+  }
+  writeJson(KEYS.bubbleProgress, progress);
+}
+
+export function loadBubbleStats(): BubbleShooterStats {
+  return readJson<BubbleShooterStats>(KEYS.bubbleStats, {
+    bestScore: 0,
+    bestLevel: 1,
+    totalPopped: 0,
+  });
+}
+
+export function recordBubbleStats(score: number, level: number, poppedAdded: number): BubbleShooterStats {
+  const prev = loadBubbleStats();
+  const next: BubbleShooterStats = {
+    bestScore: Math.max(prev.bestScore, score),
+    bestLevel: Math.max(prev.bestLevel, level),
+    totalPopped: prev.totalPopped + poppedAdded,
+  };
+  writeJson(KEYS.bubbleStats, next);
+  return next;
+}
+

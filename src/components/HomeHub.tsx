@@ -7,7 +7,6 @@ import {
   Grid3X3,
   LayoutGrid,
   Play,
-  Sparkles,
   Vibrate,
   Volume2,
   VolumeX,
@@ -18,6 +17,10 @@ import { formatDateDisplay, formatDuration } from '../lib/date';
 import { feedback } from '../lib/feedback';
 import {
   getActiveStreak,
+  loadBlockProgress,
+  loadBlockStats,
+  loadBubbleProgress,
+  loadBubbleStats,
   loadCombinedStreak,
   loadCrosswordProgress,
   loadCrosswordStats,
@@ -64,6 +67,14 @@ export function HomeHub({
   const suDoneToday = suStats.completedDates.includes(todayKey);
   const suInProgress = Boolean(suSelectedProgress && !suSelectedProgress.completed);
 
+  const blockStats = loadBlockStats();
+  const blockProg = loadBlockProgress();
+  const blockInProgress = Boolean(blockProg && !blockProg.gameOver && blockProg.score > 0);
+
+  const bubbleStats = loadBubbleStats();
+  const bubbleProg = loadBubbleProgress();
+  const bubbleInProgress = Boolean(bubbleProg && !bubbleProg.gameOver && bubbleProg.score > 0);
+
   const combined = loadCombinedStreak(todayKey);
   const dailyDoneCount = (cwDoneToday ? 1 : 0) + (suDoneToday ? 1 : 0);
   const bestSudokuTime =
@@ -82,6 +93,16 @@ export function HomeHub({
   const openSudokuDaily = () => {
     feedback('tap', 'light');
     onNavigate({ view: 'sudoku', difficulty: sudokuDiff, dateKey: todayKey });
+  };
+
+  const openBlockPuzzle = () => {
+    feedback('tap', 'light');
+    onNavigate({ view: 'block-puzzle' });
+  };
+
+  const openBubbleShooter = () => {
+    feedback('tap', 'light');
+    onNavigate({ view: 'bubble-shooter' });
   };
 
   return (
@@ -262,40 +283,62 @@ export function HomeHub({
           </article>
         </section>
 
-        {/* Coming Soon Slots */}
+        {/* Wave 2 Relaxed Endless Games */}
         <div className="section-header" style={{ marginTop: 4 }}>
-          <h3 className="section-title">Coming Soon</h3>
-          <span className="status-badge soon">
-            <Sparkles size={11} /> Wave 2
+          <h3 className="section-title">Relaxed Play</h3>
+          <span className="date-label" style={{ margin: 0 }}>
+            Wave 2 · Endless
           </span>
         </div>
 
-        <section className="coming-soon-grid" aria-label="Upcoming games">
-          <div className="soon-card">
-            <div className="soon-card-top">
-              <div className="game-tile muted" style={{ width: 42, height: 42, borderRadius: 12 }} aria-hidden="true">
-                <LayoutGrid size={20} />
+        <section className="coming-soon-grid" aria-label="Relaxed endless games">
+          <button
+            type="button"
+            id="btn-play-block-puzzle"
+            className="wave2-card"
+            onClick={openBlockPuzzle}
+          >
+            <div className="wave2-card-top">
+              <div className="game-tile block" style={{ width: 46, height: 46, borderRadius: 13 }} aria-hidden="true">
+                <LayoutGrid size={22} />
               </div>
-              <span className="status-badge soon">Soon</span>
+              {blockInProgress ? (
+                <span className="status-badge progress tabular">{blockProg!.score}</span>
+              ) : (
+                <span className="status-badge done">Play</span>
+              )}
             </div>
             <div>
               <div className="soon-title">Block Puzzle</div>
-              <div className="soon-desc">Relaxed tile placement with zero rush or timers.</div>
-            </div>
-          </div>
-
-          <div className="soon-card">
-            <div className="soon-card-top">
-              <div className="game-tile muted" style={{ width: 42, height: 42, borderRadius: 12 }} aria-hidden="true">
-                <Circle size={20} />
+              <div className="wave2-desc">
+                Relaxed 8×8 placement · Best <strong className="tabular">{blockStats.bestScore}</strong>
               </div>
-              <span className="status-badge soon">Soon</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            id="btn-play-bubble-shooter"
+            className="wave2-card"
+            onClick={openBubbleShooter}
+          >
+            <div className="wave2-card-top">
+              <div className="game-tile bubble" style={{ width: 46, height: 46, borderRadius: 13 }} aria-hidden="true">
+                <Circle size={22} strokeWidth={2.2} />
+              </div>
+              {bubbleInProgress ? (
+                <span className="status-badge progress tabular">Lv {bubbleProg!.level}</span>
+              ) : (
+                <span className="status-badge done">Play</span>
+              )}
             </div>
             <div>
               <div className="soon-title">Bubble Shooter</div>
-              <div className="soon-desc">Soft pastel color bursts for quick unwinds.</div>
+              <div className="wave2-desc">
+                Pastel bursts · Best <strong className="tabular">{bubbleStats.bestScore}</strong>
+              </div>
             </div>
-          </div>
+          </button>
         </section>
 
         {/* Subtle Bottom Toggles */}
@@ -322,7 +365,7 @@ export function HomeHub({
               Haptics {settings.hapticsEnabled ? 'On' : 'Off'}
             </button>
           </div>
-          <span>v1.0 · Local only</span>
+          <span>v2.0 · Local only</span>
         </footer>
       </main>
     </>

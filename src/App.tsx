@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { BlockPuzzleGame } from './components/BlockPuzzleGame';
+import { BubbleShooterGame } from './components/BubbleShooterGame';
 import { CrosswordArchive } from './components/CrosswordArchive';
 import { CrosswordGame } from './components/CrosswordGame';
 import { HomeHub } from './components/HomeHub';
@@ -18,7 +20,11 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [screen.view]);
 
-  const isGameLocked = screen.view === 'crossword' || screen.view === 'sudoku';
+  const isGameLocked =
+    screen.view === 'crossword' ||
+    screen.view === 'sudoku' ||
+    screen.view === 'block-puzzle' ||
+    screen.view === 'bubble-shooter';
 
   return (
     <div className={`app-shell ${isGameLocked ? 'game-locked' : ''}`}>
@@ -65,6 +71,26 @@ export default function App() {
         <SudokuGame
           initialDifficulty={screen.difficulty ?? 'easy'}
           dateKey={screen.dateKey ?? todayKey}
+          settings={settings}
+          onBack={() => setScreen({ view: 'home' })}
+          onToggleTheme={toggleTheme}
+          onToggleAudio={toggleAudio}
+          onToggleHaptics={toggleHaptics}
+        />
+      )}
+
+      {screen.view === 'block-puzzle' && (
+        <BlockPuzzleGame
+          settings={settings}
+          onBack={() => setScreen({ view: 'home' })}
+          onToggleTheme={toggleTheme}
+          onToggleAudio={toggleAudio}
+          onToggleHaptics={toggleHaptics}
+        />
+      )}
+
+      {screen.view === 'bubble-shooter' && (
+        <BubbleShooterGame
           settings={settings}
           onBack={() => setScreen({ view: 'home' })}
           onToggleTheme={toggleTheme}

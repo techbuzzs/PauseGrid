@@ -13,6 +13,11 @@ interface CompletionSheetProps {
   onPrimary: () => void;
   onSecondary: () => void;
   accent?: 'sage' | 'slate';
+  statLabelsOverride?: {
+    first: string;
+    firstValue: string;
+    second: string;
+  };
 }
 
 export function CompletionSheet({
@@ -27,6 +32,7 @@ export function CompletionSheet({
   onPrimary,
   onSecondary,
   accent = 'sage',
+  statLabelsOverride,
 }: CompletionSheetProps) {
   return (
     <div className="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheet-win-title">
@@ -42,12 +48,18 @@ export function CompletionSheet({
         </div>
         <div className="sheet-stats">
           <div>
-            <div className="sheet-stat-val tabular">{formatDuration(elapsedSeconds)}</div>
-            <div className="sheet-stat-lbl">Time</div>
+            <div className="sheet-stat-val tabular">
+              {statLabelsOverride ? statLabelsOverride.firstValue : formatDuration(elapsedSeconds)}
+            </div>
+            <div className="sheet-stat-lbl">
+              {statLabelsOverride ? statLabelsOverride.first : 'Time'}
+            </div>
           </div>
           <div>
             <div className="sheet-stat-val tabular">{streak}</div>
-            <div className="sheet-stat-lbl">Day Streak</div>
+            <div className="sheet-stat-lbl">
+              {statLabelsOverride ? statLabelsOverride.second : 'Day Streak'}
+            </div>
           </div>
           <div>
             <div className="sheet-stat-val tabular">{thirdStatValue}</div>

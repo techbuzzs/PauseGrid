@@ -4,7 +4,9 @@ export type Screen =
   | { view: 'home' }
   | { view: 'crossword'; puzzleId?: string; isDaily?: boolean }
   | { view: 'crossword-archive' }
-  | { view: 'sudoku'; difficulty?: SudokuDifficulty; dateKey?: string };
+  | { view: 'sudoku'; difficulty?: SudokuDifficulty; dateKey?: string }
+  | { view: 'block-puzzle' }
+  | { view: 'bubble-shooter' };
 
 export interface AppSettings {
   theme: ThemeMode;
@@ -105,3 +107,49 @@ export interface SudokuStats extends StreakStats {
   totalSolved: number;
   bestTimes: Partial<Record<SudokuDifficulty, number>>;
 }
+
+/* ---------- Block Puzzle (Wave 2) ---------- */
+export type BlockColorId = 'sage' | 'slate' | 'amber' | 'terracotta' | 'teal' | 'olive';
+
+export interface BlockPiece {
+  id: string;
+  shape: Array<[number, number]>; // [row, col] offsets normalized from (0,0)
+  rows: number;
+  cols: number;
+  color: BlockColorId;
+}
+
+export interface BlockPuzzleProgress {
+  board: Array<Array<BlockColorId | null>>; // 8x8
+  tray: Array<BlockPiece | null>; // 3 slots
+  score: number;
+  combo: number;
+  linesCleared: number;
+  gameOver: boolean;
+}
+
+export interface BlockPuzzleStats {
+  bestScore: number;
+  totalGames: number;
+  totalLinesCleared: number;
+}
+
+/* ---------- Bubble Shooter (Wave 2) ---------- */
+export type BubbleColorId = 0 | 1 | 2 | 3 | 4;
+
+export interface BubbleShooterProgress {
+  level: number;
+  score: number;
+  grid: Array<Array<BubbleColorId | null>>;
+  currentColor: BubbleColorId;
+  nextColor: BubbleColorId;
+  shotsUntilDrop: number;
+  gameOver: boolean;
+}
+
+export interface BubbleShooterStats {
+  bestScore: number;
+  bestLevel: number;
+  totalPopped: number;
+}
+
