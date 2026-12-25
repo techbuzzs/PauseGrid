@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BlockPuzzleGame } from './components/BlockPuzzleGame';
 import { BubbleShooterGame } from './components/BubbleShooterGame';
 import { CrosswordArchive } from './components/CrosswordArchive';
@@ -17,6 +17,42 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>({ view: 'home' });
   const todayKey = useMemo(() => getTodayKey(), []);
   const dailyCrossword = useMemo(() => getDailyCrossword(todayKey), [todayKey]);
+  const handlingPopRef = useRef(false);
+
+  const navigate = useCallback((next: Screen) => {
+    setScreen(next);
+    if (!handlingPopRef.current && next.view !== 'home') {
+      try {
+        window.history.pushState({ pausegridView: next.view }, '');
+      } catch {
+        // Ignore restricted history contexts
+      }
+    }
+  }, []);
+
+  const goHome = useCallback(() => {
+    setScreen({ view: 'home' });
+    if (window.history.state?.pausegridView) {
+      try {
+        window.history.back();
+      } catch {
+        // Ignore
+      }
+    }
+  }, []);
+
+  // Support Android hardware back gesture and browser back button
+  useEffect(() => {
+    const onPopState = () => {
+      handlingPopRef.current = true;
+      setScreen({ view: 'home' });
+      window.setTimeout(() => {
+        handlingPopRef.current = false;
+      }, 0);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -36,7 +72,7 @@ export default function App() {
         <HomeHub
           todayKey={todayKey}
           settings={settings}
-          onNavigate={setScreen}
+          onNavigate={navigate}
           onToggleTheme={toggleTheme}
           onToggleAudio={toggleAudio}
           onToggleHaptics={toggleHaptics}
@@ -47,9 +83,9 @@ export default function App() {
         <CrosswordArchive
           todayKey={todayKey}
           settings={settings}
-          onBack={() => setScreen({ view: 'home' })}
+          onBack={goHome}
           onSelectPuzzle={(puzzleId, isDaily) =>
-            setScreen({ view: 'crossword', puzzleId, isDaily })
+            navigate({ view: 'crossword', puzzleId, isDaily })
           }
           onToggleTheme={toggleTheme}
           onToggleAudio={toggleAudio}
@@ -63,8 +99,8 @@ export default function App() {
           isDaily={screen.isDaily ?? true}
           todayKey={todayKey}
           settings={settings}
-          onBack={() => setScreen({ view: 'home' })}
-          onOpenArchive={() => setScreen({ view: 'crossword-archive' })}
+          onBack={goHome}
+          onOpenArchive={() => navigate({ view: 'crossword-archive' })}
           onToggleTheme={toggleTheme}
           onToggleAudio={toggleAudio}
           onToggleHaptics={toggleHaptics}
@@ -76,7 +112,7 @@ export default function App() {
           initialDifficulty={screen.difficulty ?? 'easy'}
           dateKey={screen.dateKey ?? todayKey}
           settings={settings}
-          onBack={() => setScreen({ view: 'home' })}
+          onBack={goHome}
           onToggleTheme={toggleTheme}
           onToggleAudio={toggleAudio}
           onToggleHaptics={toggleHaptics}
@@ -86,7 +122,7 @@ export default function App() {
       {screen.view === 'block-puzzle' && (
         <BlockPuzzleGame
           settings={settings}
-          onBack={() => setScreen({ view: 'home' })}
+          onBack={goHome}
           onToggleTheme={toggleTheme}
           onToggleAudio={toggleAudio}
           onToggleHaptics={toggleHaptics}
@@ -96,7 +132,7 @@ export default function App() {
       {screen.view === 'bubble-shooter' && (
         <BubbleShooterGame
           settings={settings}
-          onBack={() => setScreen({ view: 'home' })}
+          onBack={goHome}
           onToggleTheme={toggleTheme}
           onToggleAudio={toggleAudio}
           onToggleHaptics={toggleHaptics}
@@ -106,7 +142,7 @@ export default function App() {
       {screen.view === '2048' && (
         <Game2048
           settings={settings}
-          onBack={() => setScreen({ view: 'home' })}
+          onBack={goHome}
           onToggleTheme={toggleTheme}
           onToggleAudio={toggleAudio}
           onToggleHaptics={toggleHaptics}
@@ -119,7 +155,7 @@ export default function App() {
           initialIsDaily={screen.isDaily ?? true}
           todayKey={todayKey}
           settings={settings}
-          onBack={() => setScreen({ view: 'home' })}
+          onBack={goHome}
           onToggleTheme={toggleTheme}
           onToggleAudio={toggleAudio}
           onToggleHaptics={toggleHaptics}

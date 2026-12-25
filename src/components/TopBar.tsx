@@ -40,6 +40,7 @@ export function TopBar({
           </div>
         </div>
         <div className="top-bar-right">
+          {rightSlot}
           <button
             type="button"
             className="icon-btn bordered"

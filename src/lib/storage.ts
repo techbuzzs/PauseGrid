@@ -392,4 +392,23 @@ export function recordWordSearchWin(
   return next;
 }
 
+/** Clears all saved game progress, streaks, and high scores while preserving theme/audio/haptics settings. */
+export function resetAllGameData(): void {
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('pausegrid:') && key !== KEYS.settings) {
+        keysToRemove.push(key);
+      }
+    }
+    for (const key of keysToRemove) {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
+
 

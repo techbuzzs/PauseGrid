@@ -2274,4 +2274,94 @@ button:focus-visible {
   }
 }
 
+/* ---------- Stats & Data Sheet ---------- */
+.stats-sheet {
+  align-items: stretch;
+  text-align: left;
+  gap: 14px;
+  max-height: 86dvh;
+  overflow-y: auto;
+}
+
+.stats-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stats-overview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background-color: var(--bg-app);
+  border-radius: 16px;
+  padding: 12px 8px;
+  text-align: center;
+}
+
+.stats-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stats-kpi-val {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.stats-kpi-lbl {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stats-row {
+  background-color: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stats-game {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.stats-detail {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.stats-footer {
+  display: flex;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.stats-reset-btn {
+  flex: 1;
+  background-color: var(--danger-soft);
+  color: var(--danger);
+}
+
+.stats-reset-btn.confirm {
+  background-color: var(--danger);
+  color: #ffffff;
+}
+
+
 

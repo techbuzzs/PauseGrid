@@ -1,5 +1,6 @@
 import {
   Archive,
+  BarChart3,
   CheckCircle2,
   Circle,
   Clock,
@@ -36,6 +37,7 @@ import {
 import { DIFFICULTY_LABEL } from '../lib/sudoku';
 import { getDailyWordSearchTheme } from '../lib/wordSearch';
 import type { AppSettings, Screen, SudokuDifficulty } from '../types/game';
+import { StatsSheet } from './StatsSheet';
 import { TopBar } from './TopBar';
 
 interface HomeHubProps {
@@ -56,6 +58,8 @@ export function HomeHub({
   onToggleHaptics,
 }: HomeHubProps) {
   const [sudokuDiff, setSudokuDiff] = useState<SudokuDifficulty>('easy');
+  const [showStats, setShowStats] = useState(false);
+  const [, setDataRev] = useState(0);
 
   const dailyCw = getDailyCrossword(todayKey);
   const cwProgress = loadCrosswordProgress(dailyCw.id);
@@ -107,6 +111,21 @@ export function HomeHub({
         onToggleTheme={onToggleTheme}
         onToggleAudio={onToggleAudio}
         onToggleHaptics={onToggleHaptics}
+        rightSlot={
+          <button
+            type="button"
+            className="icon-btn bordered"
+            id="btn-open-stats"
+            onClick={() => {
+              feedback('tap', 'light');
+              setShowStats(true);
+            }}
+            aria-label="Open stats and local data"
+            title="Stats & Data"
+          >
+            <BarChart3 size={18} />
+          </button>
+        }
       />
 
       <main className="home-scroll">
@@ -467,6 +486,14 @@ export function HomeHub({
           <span>v3.0 · Local only</span>
         </footer>
       </main>
+
+      {showStats && (
+        <StatsSheet
+          todayKey={todayKey}
+          onClose={() => setShowStats(false)}
+          onDataReset={() => setDataRev((r) => r + 1)}
+        />
+      )}
     </>
   );
 }
