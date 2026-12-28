@@ -16,6 +16,7 @@ import {
   loadCopterStats,
   loadCrosswordStats,
   loadDotsBoxesStats,
+  loadEggCatchStats,
   loadMemoryMatchStats,
   loadMinesweeperStats,
   loadNonogramStats,
@@ -66,6 +67,7 @@ export function StatsSheet({
   const cp = loadCopterStats();
   const wd = loadWordieStats();
   const db = loadDotsBoxesStats();
+  const ec = loadEggCatchStats();
   const dailyCounts = useMemo(() => getDailyCompletionCounts(), []);
 
   // Build 28-day heatmap oldest -> today
@@ -415,6 +417,12 @@ export function StatsSheet({
             <span className="stats-game">Dots &amp; Boxes</span>
             <span className="stats-detail tabular">
               {db.totalWins} AI wins · {db.totalGames} matches
+            </span>
+          </div>
+          <div className="stats-row">
+            <span className="stats-game">Easter Egg</span>
+            <span className="stats-detail tabular">
+              Best {ec.bestScore} · Lv {ec.bestLevel} · {ec.totalCaught} caught
             </span>
           </div>
         </div>

@@ -17,7 +17,8 @@ export type Screen =
   | { view: 'solitaire' }
   | { view: 'copter' }
   | { view: 'wordie'; dateKey?: string; mode?: 'daily' | 'practice' }
-  | { view: 'dots-boxes' };
+  | { view: 'dots-boxes' }
+  | { view: 'egg-catch' };
 
 export interface AppSettings {
   theme: ThemeMode;
@@ -398,4 +399,11 @@ export interface DotsBoxesStats {
   totalWins: number;
   totalGames: number;
   pvpGames: number;
+}
+
+/* ---------- Easter Egg Catch ---------- */
+export interface EggCatchStats {
+  bestScore: number;
+  bestLevel: number;
+  totalCaught: number;
 }

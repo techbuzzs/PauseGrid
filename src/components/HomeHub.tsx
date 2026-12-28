@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Circle,
   Clock,
+  Egg,
   Flame,
   Grid2X2,
   Grid3X3,
@@ -40,6 +41,7 @@ import {
   loadCrosswordStats,
   loadDotsBoxesProgress,
   loadDotsBoxesStats,
+  loadEggCatchStats,
   loadMemoryMatchProgress,
   loadMemoryMatchStats,
   loadMinesweeperProgress,
@@ -151,6 +153,8 @@ export function HomeHub({
   const dbProg = loadDotsBoxesProgress();
   const dbInProgress = Boolean(dbProg && !dbProg.gameOver && (dbProg.scores[0] + dbProg.scores[1] > 0 || dbProg.hEdges.flat().some(Boolean) || dbProg.vEdges.flat().some(Boolean)));
 
+  const ecStats = loadEggCatchStats();
+
   const combined = loadCombinedStreak(todayKey);
   const dailyTotal = 5;
   const dailyDoneCount =
@@ -246,7 +250,7 @@ export function HomeHub({
         <div className="section-header">
           <h3 className="section-title">Daily Games</h3>
           <span className="date-label" style={{ margin: 0 }}>
-            13 offline games
+            14 offline games
           </span>
         </div>
 
@@ -756,6 +760,29 @@ export function HomeHub({
               <div className="wave2-desc">
                 AI / 2P · <strong className="tabular">{dbStats.totalWins}</strong> wins
               </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            id="btn-play-egg-catch"
+            className="wave2-card wave3-span"
+            onClick={() => {
+              feedback('tap', 'light');
+              onNavigate({ view: 'egg-catch' });
+            }}
+          >
+            <div className="wave3-wide-row">
+              <div className="game-tile eggcatch" style={{ width: 44, height: 44, borderRadius: 12 }} aria-hidden="true">
+                <Egg size={21} strokeWidth={2.1} />
+              </div>
+              <div style={{ flex: 1, textAlign: 'left' }}>
+                <div className="soon-title">Easter Egg</div>
+                <div className="wave2-desc">
+                  Catch falling eggs · Best <strong className="tabular">{ecStats.bestScore}</strong> · Lv {ecStats.bestLevel}
+                </div>
+              </div>
+              <span className="status-badge done">Play</span>
             </div>
           </button>
         </section>

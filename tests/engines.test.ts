@@ -28,6 +28,14 @@ import {
   createDotsBoxesState,
 } from '../src/lib/dotsBoxes';
 import {
+  BASKET_Y,
+  EGGS_PER_LEVEL,
+  GROUND_Y,
+  createInitialEggCatchState,
+  getEggSpeedForLevel,
+  stepEggCatch,
+} from '../src/lib/eggCatch';
+import {
   evaluateWordieGuess,
   getDailyWordieTarget,
   isValidWordieGuess,
@@ -308,8 +316,8 @@ describe('Klondike Solitaire (Draw-1)', () => {
 });
 
 describe('How to Play guides', () => {
-  it('provides concise instructions for all 13 games', () => {
-    expect(Object.keys(GAME_GUIDES)).toHaveLength(13);
+  it('provides concise instructions for all 14 games', () => {
+    expect(Object.keys(GAME_GUIDES)).toHaveLength(14);
     for (const guide of Object.values(GAME_GUIDES)) {
       expect(guide.title.length).toBeGreaterThan(2);
       expect(guide.steps.length).toBeGreaterThanOrEqual(3);
@@ -393,5 +401,59 @@ describe('Dots & Boxes', () => {
     expect(scored.boxesCompleted).toBe(1);
     expect(scored.next.scores).toEqual([0, 1]);
     expect(scored.next.currentPlayer).toBe(2); // bonus turn
+  });
+});
+
+describe('Easter Egg Catch', () => {
+  it('increases speed per level, awards catch points, levels up, and deducts lives on miss', () => {
+    expect(getEggSpeedForLevel(2)).toBeGreaterThan(getEggSpeedForLevel(1));
+    expect(getEggSpeedForLevel(5)).toBeGreaterThan(getEggSpeedForLevel(3));
+
+    const init = createInitialEggCatchState();
+    const playing = {
+      ...init,
+      status: 'playing' as const,
+      caughtCount: EGGS_PER_LEVEL - 1,
+      eggs: [
+        {
+          id: 1,
+          x: init.basketX,
+          y: BASKET_Y - 12,
+          vy: 200,
+          radiusX: 12,
+          radiusY: 16,
+          kind: 'gold' as const,
+          wobblePhase: 0,
+        },
+      ],
+    };
+    const caughtRes = stepEggCatch(playing, 0.03, () => 0.5);
+    expect(caughtRes.events.caught).toBe(1);
+    expect(caughtRes.events.leveledUp).toBe(true);
+    expect(caughtRes.next.level).toBe(2);
+    expect(caughtRes.next.score).toBe(30);
+
+    // Missing an egg on the ground deducts 1 life
+    const missState = {
+      ...init,
+      status: 'playing' as const,
+      lives: 1,
+      eggs: [
+        {
+          id: 2,
+          x: 20,
+          y: GROUND_Y - 10,
+          vy: 200,
+          radiusX: 12,
+          radiusY: 16,
+          kind: 'sage' as const,
+          wobblePhase: 0,
+        },
+      ],
+    };
+    const missRes = stepEggCatch(missState, 0.03, () => 0.5);
+    expect(missRes.events.missed).toBe(1);
+    expect(missRes.next.lives).toBe(0);
+    expect(missRes.events.gameOverNow).toBe(true);
   });
 });

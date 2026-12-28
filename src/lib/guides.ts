@@ -11,7 +11,8 @@ export type GameGuideId =
   | 'solitaire'
   | 'copter'
   | 'wordie'
-  | 'dots-boxes';
+  | 'dots-boxes'
+  | 'egg-catch';
 
 export interface GameGuide {
   title: string;
@@ -163,5 +164,16 @@ export const GAME_GUIDES: Record<GameGuideId, GameGuide> = {
       'Choose 4×4 for a brisk match or 5×5 for deeper chain strategy.',
     ],
     tip: 'Avoid drawing the 3rd side of a box unless you are ready to sacrifice a chain.',
+  },
+  'egg-catch': {
+    title: 'Easter Egg',
+    goal: 'Catch falling Easter eggs in your basket before they hit the meadow.',
+    steps: [
+      'Slide your finger (or use Left/Right keys) to move the woven basket.',
+      'Catch painted eggs for +10 points and rare Golden Eggs for +30 points.',
+      'Every 8 eggs caught advances you to the next level, increasing drop speed!',
+      'You have 3 hearts—missing an egg drops a heart.',
+    ],
+    tip: 'Keep the basket near the center between waves so you can reach either side fast.',
   },
 };

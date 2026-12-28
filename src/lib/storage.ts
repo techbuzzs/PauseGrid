@@ -9,6 +9,7 @@ import type {
   CrosswordStats,
   DotsBoxesProgress,
   DotsBoxesStats,
+  EggCatchStats,
   Game2048Progress,
   Game2048Stats,
   Grid2048Size,
@@ -63,6 +64,7 @@ const KEYS = {
   wordieStats: 'pausegrid:wordie:stats:v1',
   dotsBoxesProgress: 'pausegrid:db:prog:v1',
   dotsBoxesStats: 'pausegrid:db:stats:v1',
+  eggCatchStats: 'pausegrid:egg:stats:v1',
 } as const;
 
 function readJson<T>(key: string, fallback: T): T {
@@ -695,6 +697,30 @@ export function recordDotsBoxesResult(wonVsAi: boolean, isPvp: boolean): DotsBox
     pvpGames: prev.pvpGames + (isPvp ? 1 : 0),
   };
   writeJson(KEYS.dotsBoxesStats, next);
+  return next;
+}
+
+/* ---------- Easter Egg Catch ---------- */
+export function loadEggCatchStats(): EggCatchStats {
+  return readJson<EggCatchStats>(KEYS.eggCatchStats, {
+    bestScore: 0,
+    bestLevel: 1,
+    totalCaught: 0,
+  });
+}
+
+export function recordEggCatchResult(
+  score: number,
+  level: number,
+  caughtAdded: number
+): EggCatchStats {
+  const prev = loadEggCatchStats();
+  const next: EggCatchStats = {
+    bestScore: Math.max(prev.bestScore, score),
+    bestLevel: Math.max(prev.bestLevel, level),
+    totalCaught: prev.totalCaught + caughtAdded,
+  };
+  writeJson(KEYS.eggCatchStats, next);
   return next;
 }
 

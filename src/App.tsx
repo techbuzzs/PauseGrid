@@ -6,6 +6,7 @@ import { CopterGame } from './components/CopterGame';
 import { CrosswordArchive } from './components/CrosswordArchive';
 import { CrosswordGame } from './components/CrosswordGame';
 import { DotsBoxesGame } from './components/DotsBoxesGame';
+import { EggCatchGame } from './components/EggCatchGame';
 import { Game2048 } from './components/Game2048';
 import { HelpContext } from './components/HelpContext';
 import { HomeHub } from './components/HomeHub';
@@ -108,7 +109,8 @@ export default function App() {
     screen.view === 'solitaire' ||
     screen.view === 'copter' ||
     screen.view === 'wordie' ||
-    screen.view === 'dots-boxes';
+    screen.view === 'dots-boxes' ||
+    screen.view === 'egg-catch';
 
   return (
     <HelpContext.Provider value={openHelp}>
@@ -293,6 +295,16 @@ export default function App() {
 
         {screen.view === 'dots-boxes' && (
           <DotsBoxesGame
+            settings={settings}
+            onBack={goHome}
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+          />
+        )}
+
+        {screen.view === 'egg-catch' && (
+          <EggCatchGame
             settings={settings}
             onBack={goHome}
             onToggleTheme={toggleTheme}
