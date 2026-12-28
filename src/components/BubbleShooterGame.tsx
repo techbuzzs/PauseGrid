@@ -628,6 +628,7 @@ export function BubbleShooterGame({
   };
 
   const nextPal = BUBBLE_PALETTE[settings.theme][hud.nextColor];
+  const showSymbols = settings.colorblindSymbols !== false;
 
   return (
     <>
@@ -694,7 +695,17 @@ export function BubbleShooterGame({
                 background: `radial-gradient(circle at 32% 32%, ${nextPal.highlight}, ${nextPal.fill} 45%, ${nextPal.shade})`,
                 borderColor: nextPal.stroke,
               }}
-            />
+            >
+              {showSymbols && (
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  {hud.nextColor === 0 && <circle cx="8" cy="8.5" r="2.6" fill="rgba(255,255,255,0.75)" />}
+                  {hud.nextColor === 1 && <circle cx="8" cy="8.5" r="3.6" stroke="rgba(255,255,255,0.8)" strokeWidth="1.7" />}
+                  {hud.nextColor === 2 && <path d="M8 4.2L12.1 11.4H3.9L8 4.2Z" stroke="rgba(255,255,255,0.8)" strokeWidth="1.7" strokeLinejoin="round" />}
+                  {hud.nextColor === 3 && <path d="M8 4.2L11.8 8.5L8 12.8L4.2 8.5L8 4.2Z" stroke="rgba(255,255,255,0.8)" strokeWidth="1.7" strokeLinejoin="round" />}
+                  {hud.nextColor === 4 && <path d="M8 4.5V12.5M4 8.5H12" stroke="rgba(255,255,255,0.8)" strokeWidth="1.7" strokeLinecap="round" />}
+                </svg>
+              )}
+            </span>
             <ArrowLeftRight size={16} />
             <span>Swap Next</span>
           </button>

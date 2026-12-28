@@ -57,7 +57,7 @@ jobs:
             echo "signed=true" >> "$GITHUB_OUTPUT"
           else
             echo "signed=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::ANDROID_KEYSTORE_BASE64 secret not set — building unsigned release artifacts."
+            echo "::notice::ANDROID_KEYSTORE_BASE64 secret not set — building unsigned APK/AAB artifacts for local testing."
           fi
 
       - name: Build release AAB and APK
@@ -69,7 +69,7 @@ jobs:
         run: |
           if [ "${{ steps.keystore.outputs.signed }}" = "true" ]; then
             ./gradlew bundleRelease assembleRelease --no-daemon \
-              -Pandroid.injected.signing.store.file=release.keystore \
+              -Pandroid.injected.signing.store.file="${{ github.workspace }}/android/app/release.keystore" \
               -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
               -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
               -Pandroid.injected.signing.key.password="$KEY_PASSWORD"

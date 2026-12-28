@@ -4,7 +4,6 @@ import {
   ArrowRight,
   ArrowUp,
   RotateCcw,
-  Trophy,
   Undo2,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -265,9 +264,6 @@ function Game2048Session({
               </button>
             ))}
           </div>
-          <span className="timer-pill tabular">
-            <Trophy size={13} /> Best {bestScore}
-          </span>
         </div>
 
         <div className="bp-score-strip">

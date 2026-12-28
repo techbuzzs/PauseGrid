@@ -12,17 +12,20 @@ import {
   load2048Stats,
   loadBlockStats,
   loadBubbleStats,
+  loadColorSortStats,
   loadCombinedStreak,
   loadCopterStats,
   loadCrosswordStats,
   loadDotsBoxesStats,
   loadEggCatchStats,
+  loadLudoStats,
   loadMemoryMatchStats,
   loadMinesweeperStats,
   loadNonogramStats,
   loadSolitaireStats,
   loadSudokuStats,
   loadWordSearchStats,
+  loadWordNestStats,
   loadWordieStats,
   resetAllGameData,
 } from '../lib/storage';
@@ -68,6 +71,9 @@ export function StatsSheet({
   const wd = loadWordieStats();
   const db = loadDotsBoxesStats();
   const ec = loadEggCatchStats();
+  const wn = loadWordNestStats();
+  const cs = loadColorSortStats();
+  const ld = loadLudoStats();
   const dailyCounts = useMemo(() => getDailyCompletionCounts(), []);
 
   // Build 28-day heatmap oldest -> today
@@ -240,7 +246,7 @@ export function StatsSheet({
           </div>
           <div className="stats-kpi">
             <span className="stats-kpi-val tabular">
-              {cw.totalSolved + su.totalSolved + ws.totalSolved + ng.totalSolved}
+              {cw.totalSolved + su.totalSolved + ws.totalSolved + ng.totalSolved + wd.totalWins + wn.totalCompleted}
             </span>
             <span className="stats-kpi-lbl">Dailies</span>
           </div>
@@ -425,6 +431,24 @@ export function StatsSheet({
               Best {ec.bestScore} · Lv {ec.bestLevel} · {ec.totalCaught} caught
             </span>
           </div>
+          <div className="stats-row">
+            <span className="stats-game">Word Nest</span>
+            <span className="stats-detail tabular">
+              Best {wn.bestScore} pts · {wn.totalWordsFound} words · {getActiveStreak(wn, todayKey)}d
+            </span>
+          </div>
+          <div className="stats-row">
+            <span className="stats-game">Color Sort</span>
+            <span className="stats-detail tabular">
+              Best Lv {cs.bestLevel} · {cs.totalCleared} cleared
+            </span>
+          </div>
+          <div className="stats-row">
+            <span className="stats-game">Ludo</span>
+            <span className="stats-detail tabular">
+              {ld.totalWinsVsAi} AI wins · {ld.totalGames} matches
+            </span>
+          </div>
         </div>
 
         {/* Backup / Restore JSON */}
@@ -448,6 +472,19 @@ export function StatsSheet({
             style={{ display: 'none' }}
             onChange={(e) => void handleImportFile(e)}
           />
+        </div>
+
+        <div className="stats-links">
+          <a href="./privacy.html" className="stats-link">Privacy Policy</a>
+          <span aria-hidden="true">·</span>
+          <a
+            href="https://github.com/techbuzzs/PauseGrid"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="stats-link"
+          >
+            Source &amp; Support
+          </a>
         </div>
 
         <div className="stats-footer">

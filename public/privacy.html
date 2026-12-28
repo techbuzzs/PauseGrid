@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#F6F3EC" />
+    <title>Privacy Policy — PauseGrid</title>
+    <style>
+      :root {
+        --bg: #f6f3ec;
+        --surface: #fffdf8;
+        --ink: #1e2421;
+        --ink-muted: #5c6660;
+        --border: rgba(30, 36, 33, 0.12);
+        --accent: #2a6b58;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121714;
+          --surface: #1b231f;
+          --ink: #ece9e1;
+          --ink-muted: #a8b2ac;
+          --border: rgba(236, 233, 225, 0.12);
+          --accent: #69b59d;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 24px 16px 48px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.6;
+      }
+      .wrap {
+        max-width: 680px;
+        margin: 0 auto;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 24px;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 600;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .back {
+        display: inline-block;
+        margin-bottom: 16px;
+        font-size: 0.9rem;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 1.5rem;
+        line-height: 1.2;
+      }
+      .updated {
+        margin: 0 0 20px;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+      }
+      h2 {
+        margin: 22px 0 8px;
+        font-size: 1.05rem;
+      }
+      p,
+      li {
+        margin: 0 0 10px;
+        font-size: 0.95rem;
+      }
+      ul {
+        padding-left: 20px;
+        margin: 0 0 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <a class="back" href="./">&larr; Back to PauseGrid</a>
+      <h1>Privacy Policy</h1>
+      <p class="updated">Last updated: December 28, 2026</p>
+
+      <p>
+        <strong>PauseGrid</strong> is a calm, offline-first puzzle hub built with no backend,
+        no accounts, no advertising, and no third-party analytics.
+      </p>
+
+      <h2>What Data Is Stored</h2>
+      <ul>
+        <li>
+          All game progress, scores, streaks, activity history, and app preferences (theme,
+          audio, haptics, reminder time, and accessibility settings) are stored solely on your
+          device using browser/app <code>localStorage</code>.
+        </li>
+        <li>
+          Nothing is transmitted to PauseGrid servers or third-party tracking services.
+        </li>
+      </ul>
+
+      <h2>Notifications (Optional)</h2>
+      <p>
+        If you enable the optional <strong>Daily Reminder</strong>, PauseGrid schedules a local
+        notification directly on your device. No remote push server is used. You can turn this
+        off anytime in <strong>Stats &amp; Settings</strong> or your device settings.
+      </p>
+
+      <h2>Backup, Export &amp; Deletion</h2>
+      <p>
+        You can export your local progress as a JSON file, restore from a backup, or permanently
+        erase all saved data anytime inside <strong>Stats &amp; Settings</strong> using
+        <em>Export JSON</em>, <em>Import JSON</em>, or <em>Reset local progress</em>.
+      </p>
+
+      <h2>Support &amp; Contact</h2>
+      <p>
+        For bug reports, questions, or feedback, please open an issue on the
+        <a href="https://github.com/techbuzzs/PauseGrid/issues" target="_blank" rel="noopener noreferrer">
+          PauseGrid GitHub repository
+        </a>.
+      </p>
+    </main>
+  </body>
+</html>

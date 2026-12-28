@@ -18,7 +18,10 @@ export type Screen =
   | { view: 'copter' }
   | { view: 'wordie'; dateKey?: string; mode?: 'daily' | 'practice' }
   | { view: 'dots-boxes' }
-  | { view: 'egg-catch' };
+  | { view: 'egg-catch' }
+  | { view: 'word-nest'; dateKey?: string; mode?: 'daily' | 'practice' }
+  | { view: 'color-sort' }
+  | { view: 'ludo' };
 
 export interface AppSettings {
   theme: ThemeMode;
@@ -406,4 +409,71 @@ export interface EggCatchStats {
   bestScore: number;
   bestLevel: number;
   totalCaught: number;
+}
+
+/* ---------- Word Nest (7-Letter Hex Hive Daily) ---------- */
+export interface WordNestPuzzle {
+  id: string;
+  center: string;
+  outer: [string, string, string, string, string, string];
+  words: string[];
+  pangrams: string[];
+}
+
+export interface WordNestProgress {
+  puzzleKey: string;
+  puzzleId: string;
+  foundWords: string[];
+  score: number;
+  completed: boolean;
+  isDaily: boolean;
+  dateKey?: string;
+}
+
+export interface WordNestStats extends StreakStats {
+  totalPlayed: number;
+  totalCompleted: number;
+  bestScore: number;
+  totalWordsFound: number;
+}
+
+/* ---------- Color Sort (Botanical Tubes) ---------- */
+export type ColorSortColorId = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+export interface ColorSortProgress {
+  level: number;
+  tubes: ColorSortColorId[][];
+  capacity: number;
+  moves: number;
+  history: ColorSortColorId[][][];
+  extraTubeUsed: boolean;
+  won: boolean;
+}
+
+export interface ColorSortStats {
+  bestLevel: number;
+  totalCleared: number;
+  totalMoves: number;
+}
+
+/* ---------- Ludo (Pass-and-Play & AI) ---------- */
+export type LudoMode = 'ai' | 'pvp2' | 'pvp4';
+export type LudoColorId = 0 | 1 | 2 | 3; // 0=sage, 1=terracotta, 2=amber, 3=slate
+
+export interface LudoProgress {
+  mode: LudoMode;
+  // Each player has 4 tokens: -1 = yard, 0..50 = track steps from own start, 51..56 = home lane, 57 = finished
+  tokens: [number[], number[], number[], number[]];
+  activePlayers: LudoColorId[];
+  currentTurnIdx: number;
+  dice: number | null;
+  phase: 'roll' | 'move' | 'over';
+  consecutiveSixes: number;
+  winner: LudoColorId | null;
+}
+
+export interface LudoStats {
+  totalGames: number;
+  totalWinsVsAi: number;
+  pvpGames: number;
 }

@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BlockPuzzleGame } from './components/BlockPuzzleGame';
 import { BubbleShooterGame } from './components/BubbleShooterGame';
+import { ColorSortGame } from './components/ColorSortGame';
 import { CopterGame } from './components/CopterGame';
 import { CrosswordArchive } from './components/CrosswordArchive';
 import { CrosswordGame } from './components/CrosswordGame';
@@ -11,6 +12,7 @@ import { Game2048 } from './components/Game2048';
 import { HelpContext } from './components/HelpContext';
 import { HomeHub } from './components/HomeHub';
 import { HowToPlaySheet } from './components/HowToPlaySheet';
+import { LudoGame } from './components/LudoGame';
 import { MemoryMatchGame } from './components/MemoryMatchGame';
 import { MinesweeperGame } from './components/MinesweeperGame';
 import { NonogramGame } from './components/NonogramGame';
@@ -19,6 +21,7 @@ import { SolitaireGame } from './components/SolitaireGame';
 import { SudokuGame } from './components/SudokuGame';
 import { WordSearchArchive } from './components/WordSearchArchive';
 import { WordSearchGame } from './components/WordSearchGame';
+import { WordNestGame } from './components/WordNestGame';
 import { WordieGame } from './components/WordieGame';
 import { useSettings } from './hooks/useSettings';
 import { getDailyCrossword } from './lib/crossword';
@@ -69,10 +72,15 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const onPopState = () => {
+    const onPopState = (event: PopStateEvent) => {
       handlingPopRef.current = true;
-      setShowGuide(null);
-      setScreen({ view: 'home' });
+      const state = event.state as { pausegridView?: string; pausegridModal?: string } | null;
+      if (state?.pausegridView && !state?.pausegridModal) {
+        setShowGuide(null);
+      } else {
+        setShowGuide(null);
+        setScreen({ view: 'home' });
+      }
       window.setTimeout(() => {
         handlingPopRef.current = false;
       }, 0);
@@ -93,8 +101,24 @@ export default function App() {
     return () => {
       feedback('tap', 'light');
       setShowGuide(activeGuideId);
+      try {
+        window.history.pushState({ pausegridView: activeGuideId, pausegridModal: 'guide' }, '');
+      } catch {
+        // Ignore restricted history contexts
+      }
     };
   }, [activeGuideId]);
+
+  const closeGuide = useCallback(() => {
+    setShowGuide(null);
+    if (window.history.state?.pausegridModal === 'guide') {
+      try {
+        window.history.back();
+      } catch {
+        // Ignore
+      }
+    }
+  }, []);
 
   const isGameLocked =
     screen.view === 'crossword' ||
@@ -110,7 +134,10 @@ export default function App() {
     screen.view === 'copter' ||
     screen.view === 'wordie' ||
     screen.view === 'dots-boxes' ||
-    screen.view === 'egg-catch';
+    screen.view === 'egg-catch' ||
+    screen.view === 'word-nest' ||
+    screen.view === 'color-sort' ||
+    screen.view === 'ludo';
 
   return (
     <HelpContext.Provider value={openHelp}>
@@ -313,7 +340,39 @@ export default function App() {
           />
         )}
 
-        {showGuide && <HowToPlaySheet gameId={showGuide} onClose={() => setShowGuide(null)} />}
+        {screen.view === 'word-nest' && (
+          <WordNestGame
+            todayKey={screen.dateKey ?? todayKey}
+            initialMode={screen.mode ?? 'daily'}
+            settings={settings}
+            onBack={goHome}
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+          />
+        )}
+
+        {screen.view === 'color-sort' && (
+          <ColorSortGame
+            settings={settings}
+            onBack={goHome}
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+          />
+        )}
+
+        {screen.view === 'ludo' && (
+          <LudoGame
+            settings={settings}
+            onBack={goHome}
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+          />
+        )}
+
+        {showGuide && <HowToPlaySheet gameId={showGuide} onClose={closeGuide} />}
       </div>
     </HelpContext.Provider>
   );

@@ -12,7 +12,10 @@ export type GameGuideId =
   | 'copter'
   | 'wordie'
   | 'dots-boxes'
-  | 'egg-catch';
+  | 'egg-catch'
+  | 'word-nest'
+  | 'color-sort'
+  | 'ludo';
 
 export interface GameGuide {
   title: string;
@@ -175,5 +178,38 @@ export const GAME_GUIDES: Record<GameGuideId, GameGuide> = {
       'You have 3 hearts—missing an egg drops a heart.',
     ],
     tip: 'Keep the basket near the center between waves so you can reach either side fast.',
+  },
+  'word-nest': {
+    title: 'Word Nest',
+    goal: 'Build as many 4+ letter words as you can using the 7 hive letters.',
+    steps: [
+      'Every word must include the center hive letter and be at least 4 letters long.',
+      'Letters can be reused as many times as needed in a single word.',
+      '4-letter words score 1 point; longer words score 1 point per letter.',
+      'Find a pangram using all 7 letters for a +7 point bonus!',
+    ],
+    tip: 'Tap Shuffle anytime to rearrange the outer letters and spot fresh word stems.',
+  },
+  'color-sort': {
+    title: 'Color Sort',
+    goal: 'Sort every tube so each holds only one calm color (or is empty).',
+    steps: [
+      'Tap a tube to pick up its top color group, then tap another tube to pour.',
+      'You can pour onto an empty tube or onto a matching top color with room.',
+      'Use Undo to step back freely, or tap +Tube once per level for an extra empty slot.',
+      'Enable Shape Symbols in Stats & Settings for subtle colorblind-friendly markers.',
+    ],
+    tip: 'Prioritize uncovering buried colors and keeping at least one tube completely empty.',
+  },
+  ludo: {
+    title: 'Ludo',
+    goal: 'Race all 4 of your tokens around the board and into the center home triangle first.',
+    steps: [
+      'Roll a 6 to move a token out of your yard onto your starting square.',
+      'Rolling a 6, landing a capture, or bringing a token home grants an extra roll.',
+      'Star squares are safe zones—tokens resting there cannot be captured.',
+      'Play solo vs Calm AI or share the device for 2-player or 4-player Pass-and-Play.',
+    ],
+    tip: 'Avoid stacking all your progress on one token; bring two out early for flexibility.',
   },
 };
