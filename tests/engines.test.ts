@@ -479,12 +479,27 @@ describe('Easter Egg Catch', () => {
 });
 
 describe('Word Nest engine', () => {
-  it('provides sanitized daily puzzles with valid pangrams', () => {
+  it('provides 30+ verified puzzles with 7 unique letters and guaranteed pangrams', () => {
+    expect(CLEAN_WORD_NEST_PUZZLES.length).toBeGreaterThanOrEqual(30);
+    const seenIds = new Set<string>();
+    for (const puzzle of CLEAN_WORD_NEST_PUZZLES) {
+      expect(seenIds.has(puzzle.id)).toBe(false);
+      seenIds.add(puzzle.id);
+      const allowed = new Set([puzzle.center, ...puzzle.outer]);
+      expect(puzzle.outer.length).toBe(6);
+      expect(allowed.size).toBe(7);
+      expect(puzzle.words.length).toBeGreaterThanOrEqual(12);
+      expect(puzzle.pangrams.length).toBeGreaterThanOrEqual(1);
+      for (const word of puzzle.words) {
+        expect(word.length).toBeGreaterThanOrEqual(4);
+        expect(word.includes(puzzle.center)).toBe(true);
+        expect([...word].every((ch) => allowed.has(ch))).toBe(true);
+      }
+      for (const pg of puzzle.pangrams) {
+        expect(isWordNestPangram(puzzle, pg)).toBe(true);
+      }
+    }
     const p = getDailyWordNestPuzzle('20261228');
-    expect(CLEAN_WORD_NEST_PUZZLES.length).toBeGreaterThanOrEqual(6);
-    expect(p.outer.length).toBe(6);
-    expect(p.pangrams.length).toBeGreaterThanOrEqual(1);
-    expect(isWordNestPangram(p, p.pangrams[0])).toBe(true);
     const ok = validateWordNestGuess(p, p.pangrams[0], []);
     expect(ok.ok).toBe(true);
   });
