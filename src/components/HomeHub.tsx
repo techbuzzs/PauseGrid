@@ -14,6 +14,8 @@ import {
   Play,
   Search,
   Spade,
+  SquareDot,
+  Type,
   Vibrate,
   Volume2,
   VolumeX,
@@ -36,6 +38,8 @@ import {
   loadCopterStats,
   loadCrosswordProgress,
   loadCrosswordStats,
+  loadDotsBoxesProgress,
+  loadDotsBoxesStats,
   loadMemoryMatchProgress,
   loadMemoryMatchStats,
   loadMinesweeperProgress,
@@ -48,6 +52,8 @@ import {
   loadSudokuStats,
   loadWordSearchProgress,
   loadWordSearchStats,
+  loadWordieProgress,
+  loadWordieStats,
 } from '../lib/storage';
 import { DIFFICULTY_LABEL } from '../lib/sudoku';
 import { getDailyWordSearchTheme } from '../lib/wordSearch';
@@ -135,10 +141,24 @@ export function HomeHub({
 
   const cpStats = loadCopterStats();
 
+  const wdProg = loadWordieProgress(`daily-${todayKey}`);
+  const wdStats = loadWordieStats();
+  const wdStreak = getActiveStreak(wdStats, todayKey);
+  const wdDoneToday = wdStats.completedDates.includes(todayKey) || Boolean(wdProg?.completed && wdProg.won);
+  const wdInProgress = Boolean(wdProg && !wdProg.completed && wdProg.guesses.length > 0);
+
+  const dbStats = loadDotsBoxesStats();
+  const dbProg = loadDotsBoxesProgress();
+  const dbInProgress = Boolean(dbProg && !dbProg.gameOver && (dbProg.scores[0] + dbProg.scores[1] > 0 || dbProg.hEdges.flat().some(Boolean) || dbProg.vEdges.flat().some(Boolean)));
+
   const combined = loadCombinedStreak(todayKey);
-  const dailyTotal = 4;
+  const dailyTotal = 5;
   const dailyDoneCount =
-    (cwDoneToday ? 1 : 0) + (suDoneToday ? 1 : 0) + (wsDoneToday ? 1 : 0) + (ngDoneToday ? 1 : 0);
+    (cwDoneToday ? 1 : 0) +
+    (suDoneToday ? 1 : 0) +
+    (wsDoneToday ? 1 : 0) +
+    (ngDoneToday ? 1 : 0) +
+    (wdDoneToday ? 1 : 0);
   const bestSudokuTime =
     suStats.bestTimes[sudokuDiff] !== undefined ? formatDuration(suStats.bestTimes[sudokuDiff]!) : '—';
 
@@ -209,24 +229,24 @@ export function HomeHub({
             </div>
             <div className="stat-cell">
               <span className="stat-value tabular">
-                {cwStats.totalSolved + suStats.totalSolved + wsStats.totalSolved + ngStats.totalSolved}
+                {cwStats.totalSolved + suStats.totalSolved + wsStats.totalSolved + ngStats.totalSolved + wdStats.totalWins}
               </span>
               <span className="stat-label">Solved total</span>
             </div>
             <div className="stat-cell">
               <span className="stat-value tabular">
-                {Math.max(cwStreak, suStreak, wsStreak, ngStreak)}d
+                {Math.max(cwStreak, suStreak, wsStreak, ngStreak, wdStreak)}d
               </span>
               <span className="stat-label">Top game streak</span>
             </div>
           </div>
         </section>
 
-        {/* Daily Games (4) */}
+        {/* Daily Games (5) */}
         <div className="section-header">
           <h3 className="section-title">Daily Games</h3>
           <span className="date-label" style={{ margin: 0 }}>
-            11 offline games
+            13 offline games
           </span>
         </div>
 
@@ -465,6 +485,57 @@ export function HomeHub({
               </button>
             </div>
           </article>
+
+          {/* Daily Wordie */}
+          <article className="game-card">
+            <div className="game-card-main">
+              <div className="game-tile wordie" aria-hidden="true">
+                <Type size={24} strokeWidth={2.2} />
+              </div>
+              <div className="game-info">
+                <div className="game-title-row">
+                  <span className="game-title">Wordie</span>
+                  {wdDoneToday ? (
+                    <span className="status-badge done">
+                      <CheckCircle2 size={11} /> Done
+                    </span>
+                  ) : wdInProgress ? (
+                    <span className="status-badge progress tabular">
+                      {wdProg!.guesses.length}/6
+                    </span>
+                  ) : null}
+                </div>
+                <div className="game-desc">
+                  5-letter daily word · {wdStreak}d streak · {wdStats.totalWins} wins
+                </div>
+              </div>
+            </div>
+            <div className="game-card-actions">
+              <button
+                type="button"
+                className="btn btn-sage"
+                id="btn-play-wordie"
+                onClick={() => {
+                  feedback('tap', 'light');
+                  onNavigate({ view: 'wordie', dateKey: todayKey, mode: 'daily' });
+                }}
+              >
+                <Play size={16} fill="currentColor" />
+                {wdDoneToday ? 'View Daily' : wdInProgress ? 'Resume Daily' : 'Play Daily'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                id="btn-play-wordie-practice"
+                onClick={() => {
+                  feedback('tap', 'light');
+                  onNavigate({ view: 'wordie', dateKey: todayKey, mode: 'practice' });
+                }}
+              >
+                Practice
+              </button>
+            </div>
+          </article>
         </section>
 
         {/* Relaxed Endless Games (4) */}
@@ -641,23 +712,50 @@ export function HomeHub({
           <button
             type="button"
             id="btn-play-copter"
-            className="wave2-card wave3-span"
+            className="wave2-card"
             onClick={() => {
               feedback('tap', 'light');
               onNavigate({ view: 'copter' });
             }}
           >
-            <div className="wave3-wide-row">
+            <div className="wave2-card-top">
               <div className="game-tile copter" style={{ width: 44, height: 44, borderRadius: 12 }} aria-hidden="true">
                 <Wind size={21} strokeWidth={2.1} />
               </div>
-              <div style={{ flex: 1, textAlign: 'left' }}>
-                <div className="soon-title">Copter</div>
-                <div className="wave2-desc">
-                  Classic cave flier · Best <strong className="tabular">{cpStats.bestScore}m</strong> · {cpStats.totalFlights} flights
-                </div>
-              </div>
               <span className="status-badge done">Play</span>
+            </div>
+            <div>
+              <div className="soon-title">Copter</div>
+              <div className="wave2-desc">
+                Cave flier · Best <strong className="tabular">{cpStats.bestScore}m</strong>
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            id="btn-play-dots-boxes"
+            className="wave2-card"
+            onClick={() => {
+              feedback('tap', 'light');
+              onNavigate({ view: 'dots-boxes' });
+            }}
+          >
+            <div className="wave2-card-top">
+              <div className="game-tile dotsboxes" style={{ width: 44, height: 44, borderRadius: 12 }} aria-hidden="true">
+                <SquareDot size={21} strokeWidth={2.1} />
+              </div>
+              {dbInProgress ? (
+                <span className="status-badge progress tabular">{dbProg!.scores[0]}–{dbProg!.scores[1]}</span>
+              ) : (
+                <span className="status-badge done">Play</span>
+              )}
+            </div>
+            <div>
+              <div className="soon-title">Dots &amp; Boxes</div>
+              <div className="wave2-desc">
+                AI / 2P · <strong className="tabular">{dbStats.totalWins}</strong> wins
+              </div>
             </div>
           </button>
         </section>

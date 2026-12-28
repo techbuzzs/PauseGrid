@@ -5,6 +5,7 @@ import { BubbleShooterGame } from './components/BubbleShooterGame';
 import { CopterGame } from './components/CopterGame';
 import { CrosswordArchive } from './components/CrosswordArchive';
 import { CrosswordGame } from './components/CrosswordGame';
+import { DotsBoxesGame } from './components/DotsBoxesGame';
 import { Game2048 } from './components/Game2048';
 import { HelpContext } from './components/HelpContext';
 import { HomeHub } from './components/HomeHub';
@@ -17,6 +18,7 @@ import { SolitaireGame } from './components/SolitaireGame';
 import { SudokuGame } from './components/SudokuGame';
 import { WordSearchArchive } from './components/WordSearchArchive';
 import { WordSearchGame } from './components/WordSearchGame';
+import { WordieGame } from './components/WordieGame';
 import { useSettings } from './hooks/useSettings';
 import { getDailyCrossword } from './lib/crossword';
 import { getTodayKey } from './lib/date';
@@ -104,7 +106,9 @@ export default function App() {
     screen.view === 'minesweeper' ||
     screen.view === 'memory-match' ||
     screen.view === 'solitaire' ||
-    screen.view === 'copter';
+    screen.view === 'copter' ||
+    screen.view === 'wordie' ||
+    screen.view === 'dots-boxes';
 
   return (
     <HelpContext.Provider value={openHelp}>
@@ -267,6 +271,28 @@ export default function App() {
 
         {screen.view === 'copter' && (
           <CopterGame
+            settings={settings}
+            onBack={goHome}
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+          />
+        )}
+
+        {screen.view === 'wordie' && (
+          <WordieGame
+            todayKey={screen.dateKey ?? todayKey}
+            initialMode={screen.mode ?? 'daily'}
+            settings={settings}
+            onBack={goHome}
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+          />
+        )}
+
+        {screen.view === 'dots-boxes' && (
+          <DotsBoxesGame
             settings={settings}
             onBack={goHome}
             onToggleTheme={toggleTheme}

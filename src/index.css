@@ -3579,6 +3579,351 @@ button:focus-visible {
   white-space: nowrap;
 }
 
+/* ---------- Wordie (5-letter Daily Word) ---------- */
+.game-tile.wordie {
+  background-color: rgba(42, 107, 88, 0.14);
+  color: var(--sage);
+}
+
+.wd-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px 12px 12px;
+  gap: 8px;
+}
+
+.wd-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wd-toolbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wd-toast-slot {
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wd-toast {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background-color: var(--ink);
+  color: var(--bg-app);
+  font-size: 0.78rem;
+  font-weight: 700;
+  animation: letterPop 0.16s ease-out;
+}
+
+.wd-grid-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wd-grid {
+  width: min(100%, 300px, calc((100dvh - 320px) * 0.83));
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.wd-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.wd-row.shake {
+  animation: wdShake 0.34s ease;
+}
+
+@keyframes wdShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  45% { transform: translateX(6px); }
+  70% { transform: translateX(-4px); }
+  85% { transform: translateX(4px); }
+}
+
+.wd-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 11px;
+  border: 1.5px solid var(--border-strong);
+  background-color: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(1.15rem, 5vw, 1.45rem);
+  font-weight: 800;
+  color: var(--ink);
+  user-select: none;
+  transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.wd-cell.typed {
+  border-color: var(--ink-muted);
+  animation: letterPop 0.1s ease-out;
+}
+
+.wd-cell.correct {
+  background-color: var(--sage);
+  border-color: var(--sage);
+  color: #ffffff;
+}
+
+.wd-cell.present {
+  background-color: var(--amber);
+  border-color: var(--amber);
+  color: #ffffff;
+}
+
+.wd-cell.absent {
+  background-color: var(--bg-muted);
+  border-color: var(--bg-muted);
+  color: var(--ink-muted);
+}
+
+.wd-keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.wd-kb-row {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.wd-key {
+  flex: 1;
+  max-width: 34px;
+  height: 44px;
+  border-radius: 9px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-key);
+  padding: 0;
+  transition: transform 0.08s ease, background-color 0.15s ease;
+}
+
+.wd-key:active {
+  transform: scale(0.93);
+}
+
+.wd-key.wide {
+  flex: 1.5;
+  max-width: 56px;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+
+.wd-key.correct {
+  background-color: var(--sage);
+  border-color: var(--sage);
+  color: #ffffff;
+}
+
+.wd-key.present {
+  background-color: var(--amber);
+  border-color: var(--amber);
+  color: #ffffff;
+}
+
+.wd-key.absent {
+  background-color: var(--bg-muted);
+  color: var(--ink-muted);
+  opacity: 0.7;
+}
+
+/* ---------- Dots & Boxes ---------- */
+.game-tile.dotsboxes {
+  background-color: rgba(194, 120, 53, 0.14);
+  color: var(--amber);
+}
+
+.db-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px 16px;
+  gap: 12px;
+}
+
+.db-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.db-score-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.db-player-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background-color: var(--bg-card);
+  border: 1.5px solid var(--border);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.db-player-pill.p1.active {
+  border-color: var(--sage);
+  background-color: var(--sage-soft);
+}
+
+.db-player-pill.p2.active {
+  border-color: var(--amber);
+  background-color: var(--amber-soft);
+}
+
+.db-player-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.db-player-score {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.db-turn-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.db-board-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.db-grid {
+  width: min(100%, 348px, calc(100dvh - 230px));
+  aspect-ratio: 1 / 1;
+  background-color: var(--bg-card);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  align-items: stretch;
+  justify-items: stretch;
+}
+
+.db-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--ink);
+  align-self: center;
+  justify-self: center;
+  z-index: 2;
+}
+
+.db-edge {
+  position: relative;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.db-edge::after {
+  content: '';
+  position: absolute;
+  border-radius: 999px;
+  background-color: var(--border-strong);
+  opacity: 0.55;
+  transition: background-color 0.14s ease, opacity 0.14s ease, transform 0.14s ease;
+}
+
+.db-edge.h::after {
+  left: 3px;
+  right: 3px;
+  top: 50%;
+  height: 6px;
+  transform: translateY(-50%);
+}
+
+.db-edge.v::after {
+  top: 3px;
+  bottom: 3px;
+  left: 50%;
+  width: 6px;
+  transform: translateX(-50%);
+}
+
+.db-edge:not(:disabled):hover::after {
+  opacity: 0.9;
+}
+
+.db-edge.p1::after {
+  background-color: var(--sage);
+  opacity: 1;
+}
+
+.db-edge.p2::after {
+  background-color: var(--amber);
+  opacity: 1;
+}
+
+.db-box {
+  margin: 4px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 800;
+  transition: background-color 0.18s ease;
+}
+
+.db-box.p1 {
+  background-color: var(--sage-soft);
+  color: var(--sage);
+}
+
+.db-box.p2 {
+  background-color: var(--amber-soft);
+  color: var(--amber);
+}
+
 
 
 

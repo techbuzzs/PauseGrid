@@ -15,12 +15,14 @@ import {
   loadCombinedStreak,
   loadCopterStats,
   loadCrosswordStats,
+  loadDotsBoxesStats,
   loadMemoryMatchStats,
   loadMinesweeperStats,
   loadNonogramStats,
   loadSolitaireStats,
   loadSudokuStats,
   loadWordSearchStats,
+  loadWordieStats,
   resetAllGameData,
 } from '../lib/storage';
 import type { AppSettings, AudioTheme } from '../types/game';
@@ -62,6 +64,8 @@ export function StatsSheet({
   const mm = loadMemoryMatchStats();
   const sol = loadSolitaireStats();
   const cp = loadCopterStats();
+  const wd = loadWordieStats();
+  const db = loadDotsBoxesStats();
   const dailyCounts = useMemo(() => getDailyCompletionCounts(), []);
 
   // Build 28-day heatmap oldest -> today
@@ -399,6 +403,18 @@ export function StatsSheet({
             <span className="stats-game">Copter</span>
             <span className="stats-detail tabular">
               Best {cp.bestScore}m · {cp.totalFlights} flights
+            </span>
+          </div>
+          <div className="stats-row">
+            <span className="stats-game">Wordie</span>
+            <span className="stats-detail tabular">
+              {wd.totalWins}/{wd.totalPlayed} wins · {getActiveStreak(wd, todayKey)}d streak
+            </span>
+          </div>
+          <div className="stats-row">
+            <span className="stats-game">Dots &amp; Boxes</span>
+            <span className="stats-detail tabular">
+              {db.totalWins} AI wins · {db.totalGames} matches
             </span>
           </div>
         </div>

@@ -7,6 +7,8 @@ import type {
   CopterStats,
   CrosswordProgress,
   CrosswordStats,
+  DotsBoxesProgress,
+  DotsBoxesStats,
   Game2048Progress,
   Game2048Stats,
   Grid2048Size,
@@ -27,6 +29,8 @@ import type {
   SudokuStats,
   WordSearchProgress,
   WordSearchStats,
+  WordieProgress,
+  WordieStats,
 } from '../types/game';
 import { getPreviousDateKey, getTodayKey } from './date';
 
@@ -55,6 +59,10 @@ const KEYS = {
   solitaireProgress: 'pausegrid:sol:prog:v1',
   solitaireStats: 'pausegrid:sol:stats:v1',
   copterStats: 'pausegrid:copter:stats:v1',
+  wordieProgressPrefix: 'pausegrid:wordie:prog:',
+  wordieStats: 'pausegrid:wordie:stats:v1',
+  dotsBoxesProgress: 'pausegrid:db:prog:v1',
+  dotsBoxesStats: 'pausegrid:db:stats:v1',
 } as const;
 
 function readJson<T>(key: string, fallback: T): T {
@@ -610,6 +618,86 @@ export function recordCopterResult(distance: number): CopterStats {
   return next;
 }
 
+/* ---------- Wordie (5-letter Daily Word) ---------- */
+export function loadWordieProgress(puzzleKey: string): WordieProgress | null {
+  return readJson<WordieProgress | null>(`${KEYS.wordieProgressPrefix}${puzzleKey}`, null);
+}
+
+export function saveWordieProgress(progress: WordieProgress): void {
+  writeJson(`${KEYS.wordieProgressPrefix}${progress.puzzleKey}`, progress);
+}
+
+export function loadWordieStats(): WordieStats {
+  return readJson<WordieStats>(KEYS.wordieStats, {
+    currentStreak: 0,
+    bestStreak: 0,
+    lastCompletedDate: null,
+    completedDates: [],
+    totalPlayed: 0,
+    totalWins: 0,
+    distribution: [0, 0, 0, 0, 0, 0],
+  });
+}
+
+export function recordWordieResult(
+  won: boolean,
+  guessCount: number,
+  isDaily: boolean,
+  dateKey: string = getTodayKey()
+): WordieStats {
+  const prev = loadWordieStats();
+  const baseStreak = isDaily && won ? updateStreak(prev, dateKey) : prev;
+  const distribution: [number, number, number, number, number, number] = [...prev.distribution];
+  if (won && guessCount >= 1 && guessCount <= 6) {
+    distribution[guessCount - 1] += 1;
+  }
+  const next: WordieStats = {
+    ...baseStreak,
+    totalPlayed: prev.totalPlayed + 1,
+    totalWins: prev.totalWins + (won ? 1 : 0),
+    distribution,
+  };
+  writeJson(KEYS.wordieStats, next);
+  if (isDaily && won) recordHubDailyActivity(dateKey);
+  return next;
+}
+
+/* ---------- Dots & Boxes ---------- */
+export function loadDotsBoxesProgress(): DotsBoxesProgress | null {
+  return readJson<DotsBoxesProgress | null>(KEYS.dotsBoxesProgress, null);
+}
+
+export function saveDotsBoxesProgress(progress: DotsBoxesProgress | null): void {
+  if (progress === null) {
+    try {
+      localStorage.removeItem(KEYS.dotsBoxesProgress);
+    } catch {
+      // Ignore
+    }
+    return;
+  }
+  writeJson(KEYS.dotsBoxesProgress, progress);
+}
+
+export function loadDotsBoxesStats(): DotsBoxesStats {
+  return readJson<DotsBoxesStats>(KEYS.dotsBoxesStats, {
+    totalWins: 0,
+    totalGames: 0,
+    pvpGames: 0,
+  });
+}
+
+export function recordDotsBoxesResult(wonVsAi: boolean, isPvp: boolean): DotsBoxesStats {
+  const prev = loadDotsBoxesStats();
+  const next: DotsBoxesStats = {
+    totalWins: prev.totalWins + (wonVsAi ? 1 : 0),
+    totalGames: prev.totalGames + 1,
+    pvpGames: prev.pvpGames + (isPvp ? 1 : 0),
+  };
+  writeJson(KEYS.dotsBoxesStats, next);
+  return next;
+}
+
 /* ---------- Combined Hub Streak & Heatmap ---------- */
 function recordHubDailyActivity(dateKey: string): void {
   const prev = readJson<StreakStats>(KEYS.hubDailyDates, {
@@ -637,6 +725,7 @@ export function loadCombinedStreak(todayKey: string = getTodayKey()): {
   const su = loadSudokuStats();
   const ws = loadWordSearchStats();
   const ng = loadNonogramStats();
+  const wd = loadWordieStats();
   const mergedDates = Array.from(
     new Set([
       ...hub.completedDates,
@@ -644,11 +733,19 @@ export function loadCombinedStreak(todayKey: string = getTodayKey()): {
       ...su.completedDates,
       ...ws.completedDates,
       ...ng.completedDates,
+      ...wd.completedDates,
     ])
   ).sort();
   const merged: StreakStats = {
     currentStreak: hub.currentStreak,
-    bestStreak: Math.max(hub.bestStreak, cw.bestStreak, su.bestStreak, ws.bestStreak, ng.bestStreak),
+    bestStreak: Math.max(
+      hub.bestStreak,
+      cw.bestStreak,
+      su.bestStreak,
+      ws.bestStreak,
+      ng.bestStreak,
+      wd.bestStreak
+    ),
     lastCompletedDate: mergedDates.length ? mergedDates[mergedDates.length - 1] : null,
     completedDates: mergedDates,
   };
@@ -661,7 +758,7 @@ export function loadCombinedStreak(todayKey: string = getTodayKey()): {
   };
 }
 
-/** Returns count (0..4) of daily games completed on each dateKey for the 28-day heatmap. */
+/** Returns count (0..5) of daily games completed on each dateKey for the 28-day heatmap. */
 export function getDailyCompletionCounts(): Record<string, number> {
   const counts: Record<string, number> = {};
   const lists = [
@@ -669,6 +766,7 @@ export function getDailyCompletionCounts(): Record<string, number> {
     loadSudokuStats().completedDates,
     loadWordSearchStats().completedDates,
     loadNonogramStats().completedDates,
+    loadWordieStats().completedDates,
   ];
   for (const list of lists) {
     for (const d of list) {

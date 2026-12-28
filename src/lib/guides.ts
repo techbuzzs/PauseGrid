@@ -9,7 +9,9 @@ export type GameGuideId =
   | 'minesweeper'
   | 'memory-match'
   | 'solitaire'
-  | 'copter';
+  | 'copter'
+  | 'wordie'
+  | 'dots-boxes';
 
 export interface GameGuide {
   title: string;
@@ -139,5 +141,27 @@ export const GAME_GUIDES: Record<GameGuideId, GameGuide> = {
       'Distance climbs continuously—chase your personal best one calm flight at a time.',
     ],
     tip: 'Short, rhythmic taps keep you hovering level far more smoothly than long holds.',
+  },
+  wordie: {
+    title: 'Wordie',
+    goal: 'Guess the hidden 5-letter word within 6 tries.',
+    steps: [
+      'Type any valid 5-letter word using the on-screen keyboard and tap Enter.',
+      'Sage green means the letter is in the exact right spot.',
+      'Warm amber means the letter is in the word, just in a different spot.',
+      'Switch between Daily (one shared word per day) and Practice (endless words).',
+    ],
+    tip: 'Open with vowel-rich words like SLATE, CRANE, or AUDIO to narrow letters fast.',
+  },
+  'dots-boxes': {
+    title: 'Dots & Boxes',
+    goal: 'Connect adjacent dots to close more boxes than your opponent.',
+    steps: [
+      'Tap any horizontal or vertical gap between two dots to draw a match line.',
+      'Completing the 4th side of a box claims it for you and grants an extra turn!',
+      'Play solo against the tactical Calm AI or pass-and-play with a friend (2P).',
+      'Choose 4×4 for a brisk match or 5×5 for deeper chain strategy.',
+    ],
+    tip: 'Avoid drawing the 3rd side of a box unless you are ready to sacrifice a chain.',
   },
 };

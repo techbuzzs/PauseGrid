@@ -15,7 +15,9 @@ export type Screen =
   | { view: 'minesweeper'; difficulty?: MinesweeperDifficulty }
   | { view: 'memory-match'; size?: MemoryMatchSize }
   | { view: 'solitaire' }
-  | { view: 'copter' };
+  | { view: 'copter' }
+  | { view: 'wordie'; dateKey?: string; mode?: 'daily' | 'practice' }
+  | { view: 'dots-boxes' };
 
 export interface AppSettings {
   theme: ThemeMode;
@@ -355,4 +357,45 @@ export interface CopterStats {
   bestScore: number;
   totalFlights: number;
   totalDistance: number;
+}
+
+/* ---------- Wordie (5-letter Daily Word) ---------- */
+export type WordieLetterState = 'correct' | 'present' | 'absent' | 'empty';
+
+export interface WordieProgress {
+  puzzleKey: string;
+  target: string;
+  guesses: string[];
+  completed: boolean;
+  won: boolean;
+  isDaily: boolean;
+  dateKey?: string;
+}
+
+export interface WordieStats extends StreakStats {
+  totalPlayed: number;
+  totalWins: number;
+  distribution: [number, number, number, number, number, number];
+}
+
+/* ---------- Dots & Boxes ---------- */
+export type DotsBoxesSize = 4 | 5; // 4x4 or 5x5 boxes
+export type DotsBoxesMode = 'ai' | 'pvp';
+export type DotsBoxesOwner = 1 | 2;
+
+export interface DotsBoxesProgress {
+  size: DotsBoxesSize;
+  mode: DotsBoxesMode;
+  hEdges: number[][]; // (size+1) x size: 0 = empty, 1 or 2 = owner
+  vEdges: number[][]; // size x (size+1): 0 = empty, 1 or 2 = owner
+  boxes: number[][]; // size x size: 0 = empty, 1 or 2 = owner
+  currentPlayer: DotsBoxesOwner;
+  scores: [number, number];
+  gameOver: boolean;
+}
+
+export interface DotsBoxesStats {
+  totalWins: number;
+  totalGames: number;
+  pvpGames: number;
 }

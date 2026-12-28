@@ -22,6 +22,16 @@ import {
   stepCopter,
 } from '../src/lib/copter';
 import { CROSSWORD_PUZZLES, getDailyCrossword } from '../src/lib/crossword';
+import {
+  applyDotsBoxesMove,
+  chooseAiEdge,
+  createDotsBoxesState,
+} from '../src/lib/dotsBoxes';
+import {
+  evaluateWordieGuess,
+  getDailyWordieTarget,
+  isValidWordieGuess,
+} from '../src/lib/wordie';
 import { canMove2048, createInitial2048Board, move2048 } from '../src/lib/game2048';
 import {
   chordMineCell,
@@ -298,8 +308,8 @@ describe('Klondike Solitaire (Draw-1)', () => {
 });
 
 describe('How to Play guides', () => {
-  it('provides concise instructions for all 11 games', () => {
-    expect(Object.keys(GAME_GUIDES)).toHaveLength(11);
+  it('provides concise instructions for all 13 games', () => {
+    expect(Object.keys(GAME_GUIDES)).toHaveLength(13);
     for (const guide of Object.values(GAME_GUIDES)) {
       expect(guide.title.length).toBeGreaterThan(2);
       expect(guide.steps.length).toBeGreaterThanOrEqual(3);
@@ -335,5 +345,53 @@ describe('Copter (Classic Cave Flier)', () => {
       obstacles: [{ x: COPTER_X - 10, y: init.y - 20, width: 22, height: 50 }],
     };
     expect(checkCopterCollision(hitState)).toBe(true);
+  });
+});
+
+describe('Wordie (5-letter Daily Word)', () => {
+  it('evaluates duplicate letters accurately and validates curated word list', () => {
+    const daily = getDailyWordieTarget('20261228');
+    expect(daily).toHaveLength(5);
+    expect(isValidWordieGuess(daily)).toBe(true);
+    expect(isValidWordieGuess('ZZZZZ')).toBe(false);
+
+    // Duplicate letter handling: target = 'APPLE', guess = 'PAPER'
+    // P(0): present, A(1): present, P(2): correct, E(3): present, R(4): absent
+    expect(evaluateWordieGuess('PAPER', 'APPLE')).toEqual([
+      'present',
+      'present',
+      'correct',
+      'present',
+      'absent',
+    ]);
+    // Extra duplicate beyond target count: target = 'CRANE', guess = 'EERIE' -> E(0) absent, E(1) absent, E(4) correct
+    expect(evaluateWordieGuess('EERIE', 'CRANE')).toEqual([
+      'absent',
+      'absent',
+      'present',
+      'absent',
+      'correct',
+    ]);
+  });
+});
+
+describe('Dots & Boxes', () => {
+  it('awards boxes and bonus turns on 4th edge, and AI claims open 3-sided boxes', () => {
+    let state = createDotsBoxesState(4, 'ai');
+    // Draw 3 edges of box (0,0)
+    state = applyDotsBoxesMove(state, { dir: 'h', r: 0, c: 0 })!.next;
+    expect(state.currentPlayer).toBe(2);
+    state = applyDotsBoxesMove(state, { dir: 'h', r: 1, c: 0 })!.next;
+    expect(state.currentPlayer).toBe(1);
+    state = applyDotsBoxesMove(state, { dir: 'v', r: 0, c: 0 })!.next;
+    expect(state.currentPlayer).toBe(2);
+
+    // AI should pick the 4th edge { dir: 'v', r: 0, c: 1 } to claim box (0,0)
+    const aiPick = chooseAiEdge(state);
+    expect(aiPick).toEqual({ dir: 'v', r: 0, c: 1 });
+    const scored = applyDotsBoxesMove(state, aiPick!)!;
+    expect(scored.boxesCompleted).toBe(1);
+    expect(scored.next.scores).toEqual([0, 1]);
+    expect(scored.next.currentPlayer).toBe(2); // bonus turn
   });
 });
