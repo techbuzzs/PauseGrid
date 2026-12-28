@@ -1,4 +1,4 @@
-import { Bell, Download, Share2, Shield, Trash2, Upload, Volume2, X } from 'lucide-react';
+import { Award, Bell, Download, Share2, Shield, Sparkles, Trash2, Upload, Volume2, X } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { formatDuration, getPreviousDateKey } from '../lib/date';
 import { configureFeedback, feedback } from '../lib/feedback';
@@ -29,7 +29,7 @@ import {
   loadWordieStats,
   resetAllGameData,
 } from '../lib/storage';
-import type { AppSettings, AudioTheme } from '../types/game';
+import type { AppSettings, AudioTheme, AudioVolume } from '../types/game';
 
 interface StatsSheetProps {
   todayKey: string;
@@ -43,6 +43,12 @@ const AUDIO_THEMES: Array<{ id: AudioTheme; label: string }> = [
   { id: 'soft', label: 'Soft' },
   { id: 'wood', label: 'Wood' },
   { id: 'marimba', label: 'Marimba' },
+];
+
+const AUDIO_VOLUMES: Array<{ id: AudioVolume; label: string }> = [
+  { id: 'low', label: 'Low' },
+  { id: 'medium', label: 'Med' },
+  { id: 'full', label: 'Full' },
 ];
 
 export function StatsSheet({
@@ -181,9 +187,15 @@ export function StatsSheet({
   };
 
   const handleAudioTheme = (theme: AudioTheme) => {
-    configureFeedback(true, settings.hapticsEnabled, theme);
+    configureFeedback(true, settings.hapticsEnabled, theme, settings.audioVolume ?? 'full');
     feedback('check-ok', 'light');
     onUpdateSettings({ audioTheme: theme, audioEnabled: true });
+  };
+
+  const handleAudioVolume = (volume: AudioVolume) => {
+    configureFeedback(true, settings.hapticsEnabled, settings.audioTheme ?? 'soft', volume);
+    feedback('tap', 'light');
+    onUpdateSettings({ audioVolume: volume, audioEnabled: true });
   };
 
   const handleResetClick = () => {
@@ -199,6 +211,16 @@ export function StatsSheet({
   };
 
   const activeAudioTheme: AudioTheme = settings.audioTheme ?? 'soft';
+  const activeAudioVolume: AudioVolume = settings.audioVolume ?? 'full';
+  const totalDailies = cw.totalSolved + su.totalSolved + ws.totalSolved + ng.totalSolved + wd.totalWins + wn.totalCompleted;
+  const milestones = [
+    { id: 'first', label: 'First Pause', unlocked: totalDailies >= 1 },
+    { id: 'week', label: '7-Day Calm', unlocked: combined.best >= 7 },
+    { id: 'hive', label: 'Word Weaver', unlocked: wn.totalWordsFound >= 10 },
+    { id: 'lines', label: '100 Lines', unlocked: bp.totalLinesCleared >= 100 },
+    { id: 'sort', label: 'Color Sorter', unlocked: cs.totalCleared >= 3 },
+    { id: 'ludo', label: 'Ludo Home', unlocked: ld.totalWinsVsAi >= 1 || ld.pvpGames >= 1 },
+  ];
 
   return (
     <div
@@ -302,6 +324,46 @@ export function StatsSheet({
 
           <div className="stats-pref-row">
             <span className="stats-pref-label">
+              <Volume2 size={14} aria-hidden="true" />
+              Volume
+            </span>
+            <div className="audio-theme-pills" role="radiogroup" aria-label="Audio volume">
+              {AUDIO_VOLUMES.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  role="radio"
+                  id={`btn-audio-vol-${v.id}`}
+                  aria-checked={activeAudioVolume === v.id}
+                  className={`audio-pill ${activeAudioVolume === v.id ? 'active' : ''}`}
+                  onClick={() => handleAudioVolume(v.id)}
+                >
+                  {v.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="stats-pref-row">
+            <span className="stats-pref-label">
+              <Sparkles size={14} aria-hidden="true" />
+              Reduce Motion
+            </span>
+            <button
+              type="button"
+              id="btn-toggle-reduce-motion"
+              className={`mini-action-btn ${settings.reduceMotion ? 'active' : ''}`}
+              onClick={() => {
+                onUpdateSettings({ reduceMotion: !settings.reduceMotion });
+                feedback('toggle', 'light');
+              }}
+            >
+              {settings.reduceMotion ? 'On' : 'Off'}
+            </button>
+          </div>
+
+          <div className="stats-pref-row">
+            <span className="stats-pref-label">
               <Bell size={14} aria-hidden="true" />
               Daily Reminder
             </span>
@@ -344,6 +406,22 @@ export function StatsSheet({
           >
             Bubble Shapes: {settings.colorblindSymbols !== false ? 'On' : 'Off'}
           </button>
+        </div>
+
+        <div className="milestones-card" aria-label="Gentle milestones">
+          <div className="heatmap-header">
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <Award size={14} aria-hidden="true" /> Gentle Milestones
+            </span>
+            <span className="tabular">{milestones.filter((m) => m.unlocked).length}/{milestones.length}</span>
+          </div>
+          <div className="milestones-grid">
+            {milestones.map((m) => (
+              <span key={m.id} className={`milestone-chip ${m.unlocked ? 'unlocked' : ''}`}>
+                {m.label}
+              </span>
+            ))}
+          </div>
         </div>
 
         <div className="stats-list">

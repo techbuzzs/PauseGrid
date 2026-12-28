@@ -1,9 +1,11 @@
-import { Delete, RotateCcw, Shuffle, Sparkles } from 'lucide-react';
+import { Calendar, ChevronDown, ChevronUp, Delete, RotateCcw, Shuffle, Sparkles } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { feedback } from '../lib/feedback';
+import { getPreviousDateKey } from '../lib/date';
 import {
   getDailyWordNestPuzzle,
   getPracticeWordNestPuzzle,
+  getTwoLetterHints,
   getWordNestMaxScore,
   getWordNestRank,
   isWordNestPangram,
@@ -50,11 +52,14 @@ export function WordNestGame({
   onToggleHaptics,
 }: WordNestGameProps) {
   const [mode, setMode] = useState<'daily' | 'practice'>(initialMode);
+  const [activeDateKey, setActiveDateKey] = useState<string>(todayKey);
+  const [showHints, setShowHints] = useState(false);
+  const [showArchive, setShowArchive] = useState(false);
   const [puzzle, setPuzzle] = useState<WordNestPuzzle>(() =>
     initialMode === 'daily' ? getDailyWordNestPuzzle(todayKey) : getPracticeWordNestPuzzle()
   );
 
-  const puzzleKey = mode === 'daily' ? `daily-${todayKey}` : `practice-${puzzle.id}`;
+  const puzzleKey = mode === 'daily' ? `daily-${activeDateKey}` : `practice-${puzzle.id}`;
   const [outerOrder, setOuterOrder] = useState<string[]>(() => [...puzzle.outer]);
   const [foundWords, setFoundWords] = useState<string[]>(() => {
     if (initialMode === 'daily') {
@@ -81,6 +86,32 @@ export function WordNestGame({
   );
   const rank = getWordNestRank(score, maxScore);
   const progressPct = Math.min(100, maxScore > 0 ? Math.round((score / maxScore) * 100) : 0);
+  const prefixHints = useMemo(() => getTwoLetterHints(puzzle, foundWords), [puzzle, foundWords]);
+  const archiveDates = useMemo(() => {
+    const list: string[] = [];
+    let cursor = todayKey;
+    for (let i = 0; i < 14; i++) {
+      list.push(cursor);
+      cursor = getPreviousDateKey(cursor);
+    }
+    return list;
+  }, [todayKey]);
+
+  const selectArchiveDate = (dateKey: string) => {
+    feedback('tap', 'light');
+    const nextPuzzle = getDailyWordNestPuzzle(dateKey);
+    const saved = loadWordNestProgress(`daily-${dateKey}`);
+    setMode('daily');
+    setActiveDateKey(dateKey);
+    setPuzzle(nextPuzzle);
+    setOuterOrder([...nextPuzzle.outer]);
+    setFoundWords(saved?.foundWords ?? []);
+    setCompleted(saved?.completed ?? false);
+    setDraft('');
+    setNotice(null);
+    setShowArchive(false);
+    setShowCompleteSheet(false);
+  };
 
   const flashNotice = useCallback((text: string, kind: 'ok' | 'err' | 'pangram') => {
     setNotice({ text, kind });
@@ -214,7 +245,7 @@ export function WordNestGame({
     <>
       <TopBar
         title="Word Nest"
-        subtitle={mode === 'daily' ? 'Daily Hive' : 'Practice Hive'}
+        subtitle={mode === 'daily' ? (activeDateKey === todayKey ? 'Daily Hive' : `Archive · ${activeDateKey}`) : 'Practice Hive'}
         onBack={onBack}
         onHelp={() => setShowHelp(true)}
         settings={settings}
@@ -255,6 +286,67 @@ export function WordNestGame({
         <div className="wn-progress-track" aria-label="Hive rank progress">
           <div className="wn-progress-fill" style={{ width: `${progressPct}%` }} />
         </div>
+
+        <div className="wn-aux-row">
+          <button
+            type="button"
+            id="btn-wn-hints-toggle"
+            className={`mini-action-btn ${showHints ? 'active' : ''}`}
+            onClick={() => {
+              feedback('toggle', 'light');
+              setShowHints((v) => !v);
+              setShowArchive(false);
+            }}
+          >
+            {showHints ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+            2-Letter Hints
+          </button>
+          <button
+            type="button"
+            id="btn-wn-archive-toggle"
+            className={`mini-action-btn ${showArchive ? 'active' : ''}`}
+            onClick={() => {
+              feedback('toggle', 'light');
+              setShowArchive((v) => !v);
+              setShowHints(false);
+            }}
+          >
+            <Calendar size={13} />
+            Archive
+          </button>
+        </div>
+
+        {showHints && (
+          <div className="wn-hints-grid" aria-label="Two-letter prefix hints">
+            {prefixHints.map((h) => (
+              <span
+                key={h.prefix}
+                className={`wn-hint-chip tabular ${h.remaining === 0 ? 'done' : ''}`}
+              >
+                <strong>{h.prefix}</strong> {h.remaining}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {showArchive && (
+          <div className="wn-archive-grid" aria-label="Past 14 days Word Nest archive">
+            {archiveDates.map((dk) => {
+              const saved = loadWordNestProgress(`daily-${dk}`);
+              const label = dk === todayKey ? 'Today' : `${dk.slice(4, 6)}/${dk.slice(6, 8)}`;
+              return (
+                <button
+                  key={dk}
+                  type="button"
+                  className={`wn-archive-pill tabular ${dk === activeDateKey && mode === 'daily' ? 'active' : ''} ${saved?.completed ? 'done' : ''}`}
+                  onClick={() => selectArchiveDate(dk)}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         <div className="wn-found-strip" aria-label="Found words">
           {foundWords.length === 0 ? (

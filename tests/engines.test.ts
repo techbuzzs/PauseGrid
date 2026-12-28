@@ -47,11 +47,13 @@ import {
   applyLudoRoll,
   chooseLudoAiMove,
   createInitialLudoState,
+  getLudoHopPath,
   getLegalTokenMoves,
 } from '../src/lib/ludo';
 import {
   CLEAN_WORD_NEST_PUZZLES,
   getDailyWordNestPuzzle,
+  getTwoLetterHints,
   isWordNestPangram,
   validateWordNestGuess,
 } from '../src/lib/wordNest';
@@ -528,5 +530,23 @@ describe('Ludo engine', () => {
     expect(LUDO_FINISH_STEP).toBe(57);
     const aiPick = chooseLudoAiMove(applyLudoRoll(createInitialLudoState('ai'), 6));
     expect(aiPick).toBe(0);
+  });
+});
+
+describe('Enhancement helpers (hints, 3P Ludo, hop path)', () => {
+  it('computes accurate Word Nest two-letter prefix hints', () => {
+    const p = getDailyWordNestPuzzle('20261228');
+    const firstWord = p.words[0];
+    const hints = getTwoLetterHints(p, [firstWord]);
+    const entry = hints.find((h) => h.prefix === firstWord.slice(0, 2));
+    expect(entry).toBeDefined();
+    expect(entry!.remaining).toBe(entry!.total - 1);
+  });
+
+  it('supports Ludo 3P mode and step-by-step hop paths', () => {
+    const game3p = createInitialLudoState('pvp3');
+    expect(game3p.activePlayers).toEqual([0, 1, 2]);
+    expect(getLudoHopPath(-1, 6)).toEqual([0]);
+    expect(getLudoHopPath(2, 4)).toEqual([3, 4, 5, 6]);
   });
 });

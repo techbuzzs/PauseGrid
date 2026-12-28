@@ -1,5 +1,6 @@
 export type ThemeMode = 'light' | 'dark';
 export type AudioTheme = 'soft' | 'wood' | 'marimba';
+export type AudioVolume = 'low' | 'medium' | 'full';
 
 export type Screen =
   | { view: 'home' }
@@ -27,11 +28,13 @@ export interface AppSettings {
   theme: ThemeMode;
   audioEnabled: boolean;
   audioTheme?: AudioTheme;
+  audioVolume?: AudioVolume;
   hapticsEnabled: boolean;
   colorblindSymbols?: boolean;
   sudokuRelaxed?: boolean;
   reminderEnabled?: boolean;
   reminderTime?: string; // "HH:MM"
+  reduceMotion?: boolean;
 }
 
 export type ClueDirection = 'across' | 'down';
@@ -457,7 +460,7 @@ export interface ColorSortStats {
 }
 
 /* ---------- Ludo (Pass-and-Play & AI) ---------- */
-export type LudoMode = 'ai' | 'pvp2' | 'pvp4';
+export type LudoMode = 'ai' | 'pvp2' | 'pvp3' | 'pvp4';
 export type LudoColorId = 0 | 1 | 2 | 3; // 0=sage, 1=terracotta, 2=amber, 3=slate
 
 export interface LudoProgress {

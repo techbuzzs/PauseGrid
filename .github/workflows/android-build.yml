@@ -45,6 +45,12 @@ jobs:
       - name: Build web app (TypeScript + Vite PWA)
         run: npm run build
 
+      - name: Run Playwright smoke check (all 17 games)
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node tests/smoke.mjs
+
       - name: Sync Capacitor Android project
         run: npx cap sync android
 

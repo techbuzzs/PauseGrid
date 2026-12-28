@@ -565,3 +565,28 @@ export function validateWordNestGuess(
     isPangram,
   };
 }
+
+export interface WordNestPrefixHint {
+  prefix: string;
+  remaining: number;
+  total: number;
+}
+
+/** Returns remaining/total word counts grouped by 2-letter starting prefix. */
+export function getTwoLetterHints(
+  puzzle: WordNestPuzzle,
+  foundWords: string[]
+): WordNestPrefixHint[] {
+  const foundSet = new Set(foundWords.map((w) => w.toUpperCase()));
+  const map = new Map<string, { remaining: number; total: number }>();
+  for (const w of puzzle.words) {
+    const prefix = w.slice(0, 2).toUpperCase();
+    const cur = map.get(prefix) ?? { remaining: 0, total: 0 };
+    cur.total += 1;
+    if (!foundSet.has(w.toUpperCase())) cur.remaining += 1;
+    map.set(prefix, cur);
+  }
+  return Array.from(map.entries())
+    .map(([prefix, counts]) => ({ prefix, ...counts }))
+    .sort((a, b) => a.prefix.localeCompare(b.prefix));
+}
