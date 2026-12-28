@@ -8,13 +8,16 @@ import {
   Flame,
   Grid2X2,
   Grid3X3,
+  Layers,
   LayoutGrid,
   Paintbrush,
   Play,
   Search,
+  Spade,
   Vibrate,
   Volume2,
   VolumeX,
+  Wind,
 } from 'lucide-react';
 import { useState } from 'react';
 import { getDailyCrossword } from '../lib/crossword';
@@ -30,12 +33,17 @@ import {
   loadBubbleProgress,
   loadBubbleStats,
   loadCombinedStreak,
+  loadCopterStats,
   loadCrosswordProgress,
   loadCrosswordStats,
+  loadMemoryMatchProgress,
+  loadMemoryMatchStats,
   loadMinesweeperProgress,
   loadMinesweeperStats,
   loadNonogramProgress,
   loadNonogramStats,
+  loadSolitaireProgress,
+  loadSolitaireStats,
   loadSudokuProgress,
   loadSudokuStats,
   loadWordSearchProgress,
@@ -116,6 +124,16 @@ export function HomeHub({
   const msStats = loadMinesweeperStats();
   const msProg = loadMinesweeperProgress();
   const msInProgress = Boolean(msProg && msProg.initialized && !msProg.won && !msProg.lost);
+
+  const mmStats = loadMemoryMatchStats();
+  const mmProg = loadMemoryMatchProgress();
+  const mmInProgress = Boolean(mmProg && !mmProg.completed && mmProg.moves > 0);
+
+  const solStats = loadSolitaireStats();
+  const solProg = loadSolitaireProgress();
+  const solInProgress = Boolean(solProg && !solProg.won && solProg.moves > 0);
+
+  const cpStats = loadCopterStats();
 
   const combined = loadCombinedStreak(todayKey);
   const dailyTotal = 4;
@@ -208,7 +226,7 @@ export function HomeHub({
         <div className="section-header">
           <h3 className="section-title">Daily Games</h3>
           <span className="date-label" style={{ margin: 0 }}>
-            8 offline games
+            11 offline games
           </span>
         </div>
 
@@ -243,7 +261,7 @@ export function HomeHub({
                   ) : null}
                 </div>
                 <div className="game-desc">
-                  Today: <strong>{dailyCw.title}</strong> · {cwStreak}d streak · 30 puzzles
+                  Today: <strong>{dailyCw.title}</strong> · {cwStreak}d streak · 90 puzzles
                 </div>
               </div>
             </div>
@@ -565,6 +583,83 @@ export function HomeHub({
               </div>
             </div>
           </button>
+
+          <button
+            type="button"
+            id="btn-play-memory-match"
+            className="wave2-card"
+            onClick={() => {
+              feedback('tap', 'light');
+              onNavigate({ view: 'memory-match', size: 16 });
+            }}
+          >
+            <div className="wave2-card-top">
+              <div className="game-tile memory" style={{ width: 44, height: 44, borderRadius: 12 }} aria-hidden="true">
+                <Layers size={21} strokeWidth={2.1} />
+              </div>
+              {mmInProgress ? (
+                <span className="status-badge progress tabular">{mmProg!.pairsFound}/{mmProg!.size / 2}</span>
+              ) : (
+                <span className="status-badge done">Play</span>
+              )}
+            </div>
+            <div>
+              <div className="soon-title">Memory Match</div>
+              <div className="wave2-desc">
+                4×4 / 4×5 · <strong className="tabular">{mmStats.totalWins}</strong> wins
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            id="btn-play-solitaire"
+            className="wave2-card"
+            onClick={() => {
+              feedback('tap', 'light');
+              onNavigate({ view: 'solitaire' });
+            }}
+          >
+            <div className="wave2-card-top">
+              <div className="game-tile solitaire" style={{ width: 44, height: 44, borderRadius: 12 }} aria-hidden="true">
+                <Spade size={21} strokeWidth={2.1} />
+              </div>
+              {solInProgress ? (
+                <span className="status-badge progress tabular">{solProg!.score}</span>
+              ) : (
+                <span className="status-badge done">Play</span>
+              )}
+            </div>
+            <div>
+              <div className="soon-title">Solitaire</div>
+              <div className="wave2-desc">
+                Draw-1 · Best <strong className="tabular">{solStats.bestScore}</strong>
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            id="btn-play-copter"
+            className="wave2-card wave3-span"
+            onClick={() => {
+              feedback('tap', 'light');
+              onNavigate({ view: 'copter' });
+            }}
+          >
+            <div className="wave3-wide-row">
+              <div className="game-tile copter" style={{ width: 44, height: 44, borderRadius: 12 }} aria-hidden="true">
+                <Wind size={21} strokeWidth={2.1} />
+              </div>
+              <div style={{ flex: 1, textAlign: 'left' }}>
+                <div className="soon-title">Copter</div>
+                <div className="wave2-desc">
+                  Classic cave flier · Best <strong className="tabular">{cpStats.bestScore}m</strong> · {cpStats.totalFlights} flights
+                </div>
+              </div>
+              <span className="status-badge done">Play</span>
+            </div>
+          </button>
         </section>
 
         {/* Subtle Bottom Toggles */}
@@ -591,7 +686,7 @@ export function HomeHub({
               Haptics {settings.hapticsEnabled ? 'On' : 'Off'}
             </button>
           </div>
-          <span>v4.0 · Local only</span>
+          <span>v5.0 · Local only</span>
         </footer>
       </main>
 

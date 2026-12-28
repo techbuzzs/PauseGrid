@@ -31,6 +31,7 @@ import type {
   MoveDirection,
 } from '../types/game';
 import { CompletionSheet } from './CompletionSheet';
+import { HowToPlaySheet } from './HowToPlaySheet';
 import { TopBar } from './TopBar';
 
 interface Game2048Props {
@@ -100,8 +101,17 @@ function Game2048Session({
   const [spawnKey, setSpawnKey] = useState('');
   const [mergeKeys, setMergeKeys] = useState<Set<string>>(() => new Set());
   const [showWinSheet, setShowWinSheet] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
+  const [moveAnim, setMoveAnim] = useState<{ dir: MoveDirection; seq: number } | null>(null);
+  const nudgeTimerRef = useRef<number | null>(null);
 
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (nudgeTimerRef.current !== null) window.clearTimeout(nudgeTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     save2048Progress({ size, board, score, history, won, keepPlaying, gameOver }, size);
@@ -109,7 +119,7 @@ function Game2048Session({
 
   const applyMove = useCallback(
     (dir: MoveDirection) => {
-      if (gameOver || showWinSheet) return;
+      if (gameOver || showWinSheet || showHelp) return;
       const result = move2048(board, dir);
       if (!result.moved) {
         feedback('tap', 'light');
@@ -130,7 +140,12 @@ function Game2048Session({
       setWon(nextWon);
       setGameOver(nextGameOver);
 
-      if (spawned) setSpawnKey(`${spawned.row},${spawned.col},${Date.now()}`);
+      const seq = Date.now();
+      setMoveAnim({ dir, seq });
+      if (nudgeTimerRef.current !== null) window.clearTimeout(nudgeTimerRef.current);
+      nudgeTimerRef.current = window.setTimeout(() => setMoveAnim(null), 190);
+
+      if (spawned) setSpawnKey(`${spawned.row},${spawned.col},${seq}`);
       setMergeKeys(new Set(result.mergedCells.map(([r, c]) => `${r},${c}`)));
 
       const updatedStats = record2048Stats(nextScore, highest, hit2048Now, size);
@@ -147,7 +162,7 @@ function Game2048Session({
         feedback('key', 'light');
       }
     },
-    [board, score, won, keepPlaying, gameOver, showWinSheet, size]
+    [board, score, won, keepPlaying, gameOver, showWinSheet, showHelp, size]
   );
 
   useEffect(() => {
@@ -226,6 +241,7 @@ function Game2048Session({
         title="2048 Merge"
         subtitle={size === 5 ? '5×5 Zen Mode' : 'Classic 4×4'}
         onBack={onBack}
+        onHelp={() => setShowHelp(true)}
         settings={settings}
         onToggleTheme={onToggleTheme}
         onToggleAudio={onToggleAudio}
@@ -277,7 +293,13 @@ function Game2048Session({
 
         <div className="g2048-stage">
           <div
-            className={`g2048-board ${size === 5 ? 'size-5' : ''}`}
+            className={[
+              'g2048-board',
+              size === 5 ? 'size-5' : '',
+              moveAnim ? `shift-${moveAnim.dir} ${moveAnim.seq % 2 === 0 ? 'alt' : ''}` : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
             id="g2048-board"
             role="grid"
             aria-label={`${size} by ${size} 2048 board`}
@@ -363,6 +385,8 @@ function Game2048Session({
           </button>
         </div>
       </div>
+
+      {showHelp && <HowToPlaySheet gameId="2048" onClose={() => setShowHelp(false)} />}
 
       {showWinSheet && (
         <CompletionSheet

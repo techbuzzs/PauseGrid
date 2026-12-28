@@ -4,17 +4,23 @@ import type {
   BlockPuzzleStats,
   BubbleShooterProgress,
   BubbleShooterStats,
+  CopterStats,
   CrosswordProgress,
   CrosswordStats,
   Game2048Progress,
   Game2048Stats,
   Grid2048Size,
+  MemoryMatchProgress,
+  MemoryMatchSize,
+  MemoryMatchStats,
   MinesweeperDifficulty,
   MinesweeperProgress,
   MinesweeperStats,
   NonogramProgress,
   NonogramSize,
   NonogramStats,
+  SolitaireProgress,
+  SolitaireStats,
   StreakStats,
   SudokuDifficulty,
   SudokuProgress,
@@ -44,6 +50,11 @@ const KEYS = {
   nonogramStats: 'pausegrid:ng:stats:v1',
   minesweeperProgress: 'pausegrid:ms:prog:v1',
   minesweeperStats: 'pausegrid:ms:stats:v1',
+  memoryMatchProgress: 'pausegrid:mm:prog:v1',
+  memoryMatchStats: 'pausegrid:mm:stats:v1',
+  solitaireProgress: 'pausegrid:sol:prog:v1',
+  solitaireStats: 'pausegrid:sol:stats:v1',
+  copterStats: 'pausegrid:copter:stats:v1',
 } as const;
 
 function readJson<T>(key: string, fallback: T): T {
@@ -485,6 +496,120 @@ export function recordMinesweeperResult(
   return next;
 }
 
+/* ---------- Memory Match (Wave 5) ---------- */
+export function loadMemoryMatchProgress(): MemoryMatchProgress | null {
+  return readJson<MemoryMatchProgress | null>(KEYS.memoryMatchProgress, null);
+}
+
+export function saveMemoryMatchProgress(progress: MemoryMatchProgress | null): void {
+  if (progress === null) {
+    try {
+      localStorage.removeItem(KEYS.memoryMatchProgress);
+    } catch {
+      // Ignore
+    }
+    return;
+  }
+  writeJson(KEYS.memoryMatchProgress, progress);
+}
+
+export function loadMemoryMatchStats(): MemoryMatchStats {
+  return readJson<MemoryMatchStats>(KEYS.memoryMatchStats, {
+    totalWins: 0,
+    bestMoves: {},
+    bestTimes: {},
+  });
+}
+
+export function recordMemoryMatchWin(
+  size: MemoryMatchSize,
+  moves: number,
+  elapsedSeconds: number
+): MemoryMatchStats {
+  const prev = loadMemoryMatchStats();
+  const prevMoves = prev.bestMoves[size];
+  const prevTime = prev.bestTimes[size];
+  const next: MemoryMatchStats = {
+    totalWins: prev.totalWins + 1,
+    bestMoves: {
+      ...prev.bestMoves,
+      [size]: prevMoves === undefined ? moves : Math.min(prevMoves, moves),
+    },
+    bestTimes: {
+      ...prev.bestTimes,
+      [size]: prevTime === undefined ? elapsedSeconds : Math.min(prevTime, elapsedSeconds),
+    },
+  };
+  writeJson(KEYS.memoryMatchStats, next);
+  return next;
+}
+
+/* ---------- Klondike Solitaire (Wave 5) ---------- */
+export function loadSolitaireProgress(): SolitaireProgress | null {
+  return readJson<SolitaireProgress | null>(KEYS.solitaireProgress, null);
+}
+
+export function saveSolitaireProgress(progress: SolitaireProgress | null): void {
+  if (progress === null) {
+    try {
+      localStorage.removeItem(KEYS.solitaireProgress);
+    } catch {
+      // Ignore
+    }
+    return;
+  }
+  writeJson(KEYS.solitaireProgress, progress);
+}
+
+export function loadSolitaireStats(): SolitaireStats {
+  return readJson<SolitaireStats>(KEYS.solitaireStats, {
+    totalWins: 0,
+    totalGames: 0,
+    bestScore: 0,
+    bestTimeSeconds: null,
+  });
+}
+
+export function recordSolitaireResult(
+  won: boolean,
+  score: number,
+  elapsedSeconds: number
+): SolitaireStats {
+  const prev = loadSolitaireStats();
+  const next: SolitaireStats = {
+    totalWins: prev.totalWins + (won ? 1 : 0),
+    totalGames: prev.totalGames + 1,
+    bestScore: Math.max(prev.bestScore, score),
+    bestTimeSeconds: won
+      ? prev.bestTimeSeconds === null
+        ? elapsedSeconds
+        : Math.min(prev.bestTimeSeconds, elapsedSeconds)
+      : prev.bestTimeSeconds,
+  };
+  writeJson(KEYS.solitaireStats, next);
+  return next;
+}
+
+/* ---------- Copter ---------- */
+export function loadCopterStats(): CopterStats {
+  return readJson<CopterStats>(KEYS.copterStats, {
+    bestScore: 0,
+    totalFlights: 0,
+    totalDistance: 0,
+  });
+}
+
+export function recordCopterResult(distance: number): CopterStats {
+  const prev = loadCopterStats();
+  const next: CopterStats = {
+    bestScore: Math.max(prev.bestScore, distance),
+    totalFlights: prev.totalFlights + 1,
+    totalDistance: prev.totalDistance + distance,
+  };
+  writeJson(KEYS.copterStats, next);
+  return next;
+}
+
 /* ---------- Combined Hub Streak & Heatmap ---------- */
 function recordHubDailyActivity(dateKey: string): void {
   const prev = readJson<StreakStats>(KEYS.hubDailyDates, {
@@ -570,7 +695,7 @@ export function exportAllDataJson(): string {
   return JSON.stringify(
     {
       app: 'PauseGrid',
-      version: '4.0.0',
+      version: '5.0.0',
       exportedAt: new Date().toISOString(),
       data,
     },

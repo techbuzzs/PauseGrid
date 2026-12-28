@@ -14,7 +14,7 @@ export default defineConfig({
       manifest: {
         name: 'PauseGrid',
         short_name: 'PauseGrid',
-        description: 'Calm, offline-first game hub with 8 games: Crossword, Sudoku, Word Search, Nonogram, Block Puzzle, Bubble Shooter, 2048, and Minesweeper.',
+        description: 'Calm, offline-first game hub with 11 games: Crossword, Sudoku, Word Search, Nonogram, Block Puzzle, Bubble Shooter, 2048, Minesweeper, Memory Match, Solitaire, and Copter.',
         theme_color: '#F6F3EC',
         background_color: '#F6F3EC',
         display: 'standalone',

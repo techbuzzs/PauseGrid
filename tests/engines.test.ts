@@ -15,6 +15,12 @@ import {
   findMatchCluster,
   generateLevelGrid,
 } from '../src/lib/bubbleShooter';
+import {
+  COPTER_X,
+  checkCopterCollision,
+  createInitialCopterState,
+  stepCopter,
+} from '../src/lib/copter';
 import { CROSSWORD_PUZZLES, getDailyCrossword } from '../src/lib/crossword';
 import { canMove2048, createInitial2048Board, move2048 } from '../src/lib/game2048';
 import {
@@ -38,6 +44,20 @@ import {
   findConflicts,
   generateDailySudoku,
 } from '../src/lib/sudoku';
+import { GAME_GUIDES } from '../src/lib/guides';
+import {
+  createMemoryMatchDeck,
+  createMemoryMatchProgress,
+  isMemoryMatchComplete,
+} from '../src/lib/memoryMatch';
+import {
+  autoMoveCard,
+  canPlaceOnFoundation,
+  canPlaceOnTableau,
+  dealSolitaire,
+  drawFromStock,
+  isSolitaireWon,
+} from '../src/lib/solitaire';
 import {
   WORD_SEARCH_THEMES,
   generateWordSearch,
@@ -45,9 +65,9 @@ import {
   matchSelectedWord,
 } from '../src/lib/wordSearch';
 
-describe('Crossword (30 puzzles)', () => {
-  it('validates every clue crossing and 30-day unique daily cycle', () => {
-    expect(CROSSWORD_PUZZLES).toHaveLength(30);
+describe('Crossword (90 puzzles)', () => {
+  it('validates every clue crossing and 90-day unique daily cycle', () => {
+    expect(CROSSWORD_PUZZLES).toHaveLength(90);
     for (const p of CROSSWORD_PUZZLES) {
       for (const dir of ['across', 'down'] as const) {
         for (const cl of p.clues[dir]) {
@@ -59,10 +79,15 @@ describe('Crossword (30 puzzles)', () => {
         }
       }
     }
+    const baseMs = Date.UTC(2026, 0, 1);
     const dailyIds = new Set(
-      Array.from({ length: 30 }, (_, i) => getDailyCrossword(`202612${String(i + 1).padStart(2, '0')}`).id)
+      Array.from({ length: 90 }, (_, i) => {
+        const d = new Date(baseMs + i * 86400000);
+        const key = `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`;
+        return getDailyCrossword(key).id;
+      })
     );
-    expect(dailyIds.size).toBe(30);
+    expect(dailyIds.size).toBe(90);
   });
 });
 
@@ -179,8 +204,12 @@ describe('Nonogram (5x5 & 10x10)', () => {
   it('computes run-length clues accurately and detects completion', () => {
     expect(computeLineClues([0, 0, 0, 0, 0])).toEqual([0]);
     expect(computeLineClues([1, 1, 0, 1, 0])).toEqual([2, 1]);
-    expect(NONOGRAM_5X5.length).toBeGreaterThanOrEqual(8);
-    expect(NONOGRAM_10X10.length).toBeGreaterThanOrEqual(5);
+    expect(NONOGRAM_5X5).toHaveLength(20);
+    expect(NONOGRAM_10X10).toHaveLength(12);
+    for (const p of [...NONOGRAM_5X5, ...NONOGRAM_10X10]) {
+      expect(p.solution).toHaveLength(p.size);
+      expect(p.solution.every((r) => r.length === p.size)).toBe(true);
+    }
     const daily = getDailyNonogram('20261225', 5);
     const solvedBoard = daily.solution.map((r) => r.map((v) => (v === 1 ? 1 : 2))) as (0 | 1 | 2)[][];
     expect(isNonogramSolved(solvedBoard, daily)).toBe(true);
@@ -198,5 +227,113 @@ describe('No-Guess Minesweeper', () => {
     expect(isMinesweeperWon(open.grid)).toBe(false);
     const chord = chordMineCell(open.grid, 3, 3);
     expect(chord.hitMine).toBe(false);
+  });
+});
+
+describe('Memory Match (4x4 & 4x5)', () => {
+  it('creates exact matching icon pairs and detects completion', () => {
+    for (const size of [16, 20] as const) {
+      const deck = createMemoryMatchDeck(size, 42);
+      expect(deck).toHaveLength(size);
+      const counts = new Map<number, number>();
+      for (const card of deck) counts.set(card.symbolId, (counts.get(card.symbolId) ?? 0) + 1);
+      expect(counts.size).toBe(size / 2);
+      for (const v of counts.values()) expect(v).toBe(2);
+    }
+    const prog = createMemoryMatchProgress(16, 123);
+    expect(isMemoryMatchComplete(prog.cards)).toBe(false);
+    expect(isMemoryMatchComplete(prog.cards.map((c) => ({ ...c, matched: true })))).toBe(true);
+  });
+});
+
+describe('Klondike Solitaire (Draw-1)', () => {
+  it('deals 52 unique cards, enforces legal moves, draws/recycles stock, and auto-moves', () => {
+    const s = dealSolitaire(2026);
+    const allCards = [...s.stock, ...s.waste, ...s.foundations.flat(), ...s.tableau.flat()];
+    expect(allCards).toHaveLength(52);
+    expect(new Set(allCards.map((c) => c.id)).size).toBe(52);
+    expect(s.tableau.map((c) => c.length)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(s.tableau.every((col) => col[col.length - 1].faceUp)).toBe(true);
+    expect(s.stock).toHaveLength(24);
+    expect(isSolitaireWon(s)).toBe(false);
+
+    // Legal foundation and tableau placement checks
+    expect(canPlaceOnFoundation({ id: 'h-1', suit: 'hearts', rank: 1, faceUp: true }, [])).toBe(true);
+    expect(canPlaceOnFoundation({ id: 'h-2', suit: 'hearts', rank: 2, faceUp: true }, [])).toBe(false);
+    expect(
+      canPlaceOnTableau(
+        { id: 'c-5', suit: 'clubs', rank: 5, faceUp: true },
+        [{ id: 'h-6', suit: 'hearts', rank: 6, faceUp: true }]
+      )
+    ).toBe(true);
+    expect(
+      canPlaceOnTableau(
+        { id: 'd-5', suit: 'diamonds', rank: 5, faceUp: true },
+        [{ id: 'h-6', suit: 'hearts', rank: 6, faceUp: true }]
+      )
+    ).toBe(false);
+
+    // Draw & recycle all 24 stock cards
+    let cur = s;
+    for (let i = 0; i < 24; i++) {
+      const next = drawFromStock(cur);
+      expect(next).not.toBeNull();
+      cur = next!;
+    }
+    expect(cur.stock).toHaveLength(0);
+    expect(cur.waste).toHaveLength(24);
+    const recycled = drawFromStock(cur)!;
+    expect(recycled.stock).toHaveLength(24);
+    expect(recycled.waste).toHaveLength(0);
+
+    // Auto-move accepts an Ace straight to foundation
+    const testState = {
+      ...s,
+      waste: [{ id: 'spades-1', suit: 'spades' as const, rank: 1, faceUp: true }],
+    };
+    const moved = autoMoveCard(testState, { zone: 'waste' });
+    expect(moved).not.toBeNull();
+    expect(moved!.foundations[0]).toHaveLength(1);
+  });
+});
+
+describe('How to Play guides', () => {
+  it('provides concise instructions for all 11 games', () => {
+    expect(Object.keys(GAME_GUIDES)).toHaveLength(11);
+    for (const guide of Object.values(GAME_GUIDES)) {
+      expect(guide.title.length).toBeGreaterThan(2);
+      expect(guide.steps.length).toBeGreaterThanOrEqual(3);
+      expect(guide.tip.length).toBeGreaterThan(10);
+    }
+  });
+});
+
+describe('Copter (Classic Cave Flier)', () => {
+  it('ascends when holding, descends on release, advances distance, and detects collisions', () => {
+    const init = createInitialCopterState();
+    expect(init.status).toBe('ready');
+
+    let playing = { ...init, status: 'playing' as const, holding: true };
+    const startY = playing.y;
+    for (let i = 0; i < 6; i++) {
+      playing = stepCopter(playing, 0.016, () => 0.5);
+    }
+    expect(playing.y).toBeLessThan(startY);
+    expect(playing.distance).toBeGreaterThan(0);
+
+    let falling = { ...playing, holding: false, vy: 0 };
+    const peakY = falling.y;
+    for (let i = 0; i < 12; i++) {
+      falling = stepCopter(falling, 0.016, () => 0.5);
+    }
+    expect(falling.y).toBeGreaterThan(peakY);
+
+    // Obstacle collision check
+    const hitState = {
+      ...init,
+      status: 'playing' as const,
+      obstacles: [{ x: COPTER_X - 10, y: init.y - 20, width: 22, height: 50 }],
+    };
+    expect(checkCopterCollision(hitState)).toBe(true);
   });
 });

@@ -1,7 +1,8 @@
-import { Bell, Download, Share2, Shield, Trash2, Upload, X } from 'lucide-react';
+import { Bell, Download, Share2, Shield, Trash2, Upload, Volume2, X } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { formatDuration, getPreviousDateKey } from '../lib/date';
-import { feedback } from '../lib/feedback';
+import { configureFeedback, feedback } from '../lib/feedback';
+import { syncDailyReminder } from '../lib/reminders';
 import { buildDailySummaryText, shareText } from '../lib/share';
 import {
   exportAllDataJson,
@@ -12,14 +13,17 @@ import {
   loadBlockStats,
   loadBubbleStats,
   loadCombinedStreak,
+  loadCopterStats,
   loadCrosswordStats,
+  loadMemoryMatchStats,
   loadMinesweeperStats,
   loadNonogramStats,
+  loadSolitaireStats,
   loadSudokuStats,
   loadWordSearchStats,
   resetAllGameData,
 } from '../lib/storage';
-import type { AppSettings } from '../types/game';
+import type { AppSettings, AudioTheme } from '../types/game';
 
 interface StatsSheetProps {
   todayKey: string;
@@ -28,6 +32,12 @@ interface StatsSheetProps {
   onClose: () => void;
   onDataChanged: () => void;
 }
+
+const AUDIO_THEMES: Array<{ id: AudioTheme; label: string }> = [
+  { id: 'soft', label: 'Soft' },
+  { id: 'wood', label: 'Wood' },
+  { id: 'marimba', label: 'Marimba' },
+];
 
 export function StatsSheet({
   todayKey,
@@ -49,6 +59,9 @@ export function StatsSheet({
   const bs = loadBubbleStats();
   const g2 = load2048Stats();
   const ms = loadMinesweeperStats();
+  const mm = loadMemoryMatchStats();
+  const sol = loadSolitaireStats();
+  const cp = loadCopterStats();
   const dailyCounts = useMemo(() => getDailyCompletionCounts(), []);
 
   // Build 28-day heatmap oldest -> today
@@ -123,16 +136,42 @@ export function StatsSheet({
 
   const handleReminderToggle = async () => {
     const next = !settings.reminderEnabled;
-    if (next && typeof Notification !== 'undefined' && Notification.permission === 'default') {
-      try {
-        await Notification.requestPermission();
-      } catch {
-        // Ignore
-      }
+    const time = settings.reminderTime ?? '20:00';
+    const result = await syncDailyReminder(next, time);
+    if (next && result.permission === 'denied') {
+      onUpdateSettings({ reminderEnabled: false });
+      feedback('check-bad', 'warning');
+      showNotice('Notification permission denied');
+      return;
     }
-    onUpdateSettings({ reminderEnabled: next });
+    onUpdateSettings({ reminderEnabled: next, reminderTime: time });
     feedback('toggle', 'light');
-    showNotice(next ? `Daily reminder set (${settings.reminderTime ?? '20:00'})` : 'Reminder turned off');
+    showNotice(
+      next
+        ? result.native
+          ? `Native reminder scheduled (${time})`
+          : `Daily reminder set (${time})`
+        : 'Reminder turned off'
+    );
+  };
+
+  const handleReminderTimeChange = async (time: string) => {
+    onUpdateSettings({ reminderTime: time });
+    if (settings.reminderEnabled) {
+      const result = await syncDailyReminder(true, time);
+      if (result.permission === 'denied') {
+        onUpdateSettings({ reminderEnabled: false });
+        showNotice('Notification permission denied');
+        return;
+      }
+      showNotice(`Reminder updated to ${time}`);
+    }
+  };
+
+  const handleAudioTheme = (theme: AudioTheme) => {
+    configureFeedback(true, settings.hapticsEnabled, theme);
+    feedback('check-ok', 'light');
+    onUpdateSettings({ audioTheme: theme, audioEnabled: true });
   };
 
   const handleResetClick = () => {
@@ -146,6 +185,8 @@ export function StatsSheet({
     onDataChanged();
     onClose();
   };
+
+  const activeAudioTheme: AudioTheme = settings.audioTheme ?? 'soft';
 
   return (
     <div
@@ -164,7 +205,7 @@ export function StatsSheet({
               Stats &amp; Settings
             </h2>
             <p className="sheet-subtitle" style={{ textAlign: 'left' }}>
-              Offline on this device · v4.0
+              Offline on this device · v5.0
             </p>
           </div>
           <button
@@ -223,6 +264,58 @@ export function StatsSheet({
           </div>
         </div>
 
+        {/* Sound Theme Picker */}
+        <div className="stats-pref-card">
+          <div className="stats-pref-row">
+            <span className="stats-pref-label">
+              <Volume2 size={14} aria-hidden="true" />
+              Audio Theme
+            </span>
+            <div className="audio-theme-pills" role="radiogroup" aria-label="Audio theme">
+              {AUDIO_THEMES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="radio"
+                  id={`btn-audio-theme-${t.id}`}
+                  aria-checked={activeAudioTheme === t.id}
+                  className={`audio-pill ${activeAudioTheme === t.id ? 'active' : ''}`}
+                  onClick={() => handleAudioTheme(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="stats-pref-row">
+            <span className="stats-pref-label">
+              <Bell size={14} aria-hidden="true" />
+              Daily Reminder
+            </span>
+            <div className="reminder-controls">
+              {settings.reminderEnabled && (
+                <input
+                  type="time"
+                  id="input-reminder-time"
+                  className="reminder-time-input"
+                  value={settings.reminderTime ?? '20:00'}
+                  onChange={(e) => void handleReminderTimeChange(e.target.value)}
+                  aria-label="Daily reminder time"
+                />
+              )}
+              <button
+                type="button"
+                id="btn-toggle-reminder"
+                className={`mini-action-btn ${settings.reminderEnabled ? 'active' : ''}`}
+                onClick={() => void handleReminderToggle()}
+              >
+                {settings.reminderEnabled ? 'On' : 'Off'}
+              </button>
+            </div>
+          </div>
+        </div>
+
         {/* Quick Share + Preferences */}
         <div className="stats-toggles">
           <button type="button" id="btn-stats-share" className="mini-action-btn" onClick={() => void handleShare()}>
@@ -238,14 +331,6 @@ export function StatsSheet({
             }}
           >
             Bubble Shapes: {settings.colorblindSymbols !== false ? 'On' : 'Off'}
-          </button>
-          <button
-            type="button"
-            id="btn-toggle-reminder"
-            className={`mini-action-btn ${settings.reminderEnabled ? 'active' : ''}`}
-            onClick={() => void handleReminderToggle()}
-          >
-            <Bell size={13} /> {settings.reminderEnabled ? settings.reminderTime ?? '20:00' : 'Reminder'}
           </button>
         </div>
 
@@ -296,6 +381,24 @@ export function StatsSheet({
             <span className="stats-game">Minesweeper</span>
             <span className="stats-detail tabular">
               {ms.totalWins} wins · 8×8 {fmtTime(ms.bestTimes.easy)} · 8×10 {fmtTime(ms.bestTimes.medium)}
+            </span>
+          </div>
+          <div className="stats-row">
+            <span className="stats-game">Memory Match</span>
+            <span className="stats-detail tabular">
+              {mm.totalWins} wins · 4×4 {mm.bestMoves[16] ?? '—'}m · 4×5 {mm.bestMoves[20] ?? '—'}m
+            </span>
+          </div>
+          <div className="stats-row">
+            <span className="stats-game">Solitaire</span>
+            <span className="stats-detail tabular">
+              {sol.totalWins} wins · Best {sol.bestScore} · {fmtTime(sol.bestTimeSeconds)}
+            </span>
+          </div>
+          <div className="stats-row">
+            <span className="stats-game">Copter</span>
+            <span className="stats-detail tabular">
+              Best {cp.bestScore}m · {cp.totalFlights} flights
             </span>
           </div>
         </div>

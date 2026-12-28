@@ -1,29 +1,48 @@
+import { Capacitor } from '@capacitor/core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BlockPuzzleGame } from './components/BlockPuzzleGame';
 import { BubbleShooterGame } from './components/BubbleShooterGame';
+import { CopterGame } from './components/CopterGame';
 import { CrosswordArchive } from './components/CrosswordArchive';
 import { CrosswordGame } from './components/CrosswordGame';
 import { Game2048 } from './components/Game2048';
+import { HelpContext } from './components/HelpContext';
 import { HomeHub } from './components/HomeHub';
+import { HowToPlaySheet } from './components/HowToPlaySheet';
+import { MemoryMatchGame } from './components/MemoryMatchGame';
 import { MinesweeperGame } from './components/MinesweeperGame';
 import { NonogramGame } from './components/NonogramGame';
 import { PwaUpdateToast } from './components/PwaUpdateToast';
+import { SolitaireGame } from './components/SolitaireGame';
 import { SudokuGame } from './components/SudokuGame';
 import { WordSearchArchive } from './components/WordSearchArchive';
 import { WordSearchGame } from './components/WordSearchGame';
 import { useSettings } from './hooks/useSettings';
 import { getDailyCrossword } from './lib/crossword';
 import { getTodayKey } from './lib/date';
+import { feedback } from './lib/feedback';
+import { GAME_GUIDES, type GameGuideId } from './lib/guides';
+import { syncDailyReminder } from './lib/reminders';
 import type { Screen } from './types/game';
 
 export default function App() {
   const { settings, toggleTheme, toggleAudio, toggleHaptics, updateSettings } = useSettings();
   const [screen, setScreen] = useState<Screen>({ view: 'home' });
+  const [showGuide, setShowGuide] = useState<GameGuideId | null>(null);
   const todayKey = useMemo(() => getTodayKey(), []);
   const dailyCrossword = useMemo(() => getDailyCrossword(todayKey), [todayKey]);
   const handlingPopRef = useRef(false);
 
+  useEffect(() => {
+    if (Capacitor.isNativePlatform() && settings.reminderEnabled) {
+      void syncDailyReminder(true, settings.reminderTime ?? '20:00');
+    }
+    // Only re-sync once on launch if already enabled on native Android
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const navigate = useCallback((next: Screen) => {
+    setShowGuide(null);
     setScreen(next);
     if (!handlingPopRef.current && next.view !== 'home') {
       try {
@@ -35,6 +54,7 @@ export default function App() {
   }, []);
 
   const goHome = useCallback(() => {
+    setShowGuide(null);
     setScreen({ view: 'home' });
     if (window.history.state?.pausegridView) {
       try {
@@ -48,6 +68,7 @@ export default function App() {
   useEffect(() => {
     const onPopState = () => {
       handlingPopRef.current = true;
+      setShowGuide(null);
       setScreen({ view: 'home' });
       window.setTimeout(() => {
         handlingPopRef.current = false;
@@ -61,6 +82,17 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [screen.view]);
 
+  const activeGuideId =
+    screen.view in GAME_GUIDES ? (screen.view as GameGuideId) : null;
+
+  const openHelp = useMemo(() => {
+    if (!activeGuideId) return null;
+    return () => {
+      feedback('tap', 'light');
+      setShowGuide(activeGuideId);
+    };
+  }, [activeGuideId]);
+
   const isGameLocked =
     screen.view === 'crossword' ||
     screen.view === 'sudoku' ||
@@ -69,144 +101,182 @@ export default function App() {
     screen.view === '2048' ||
     screen.view === 'word-search' ||
     screen.view === 'nonogram' ||
-    screen.view === 'minesweeper';
+    screen.view === 'minesweeper' ||
+    screen.view === 'memory-match' ||
+    screen.view === 'solitaire' ||
+    screen.view === 'copter';
 
   return (
-    <div className={`app-shell ${isGameLocked ? 'game-locked' : ''}`}>
-      <PwaUpdateToast />
+    <HelpContext.Provider value={openHelp}>
+      <div className={`app-shell ${isGameLocked ? 'game-locked' : ''}`}>
+        <PwaUpdateToast />
 
-      {screen.view === 'home' && (
-        <HomeHub
-          todayKey={todayKey}
-          settings={settings}
-          onNavigate={navigate}
-          onToggleTheme={toggleTheme}
-          onToggleAudio={toggleAudio}
-          onToggleHaptics={toggleHaptics}
-          onUpdateSettings={updateSettings}
-        />
-      )}
+        {screen.view === 'home' && (
+          <HomeHub
+            todayKey={todayKey}
+            settings={settings}
+            onNavigate={navigate}
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+            onUpdateSettings={updateSettings}
+          />
+        )}
 
-      {screen.view === 'crossword-archive' && (
-        <CrosswordArchive
-          todayKey={todayKey}
-          settings={settings}
-          onBack={goHome}
-          onSelectPuzzle={(puzzleId, isDaily) =>
-            navigate({ view: 'crossword', puzzleId, isDaily })
-          }
-          onToggleTheme={toggleTheme}
-          onToggleAudio={toggleAudio}
-          onToggleHaptics={toggleHaptics}
-        />
-      )}
+        {screen.view === 'crossword-archive' && (
+          <CrosswordArchive
+            todayKey={todayKey}
+            settings={settings}
+            onBack={goHome}
+            onSelectPuzzle={(puzzleId, isDaily) =>
+              navigate({ view: 'crossword', puzzleId, isDaily })
+            }
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+          />
+        )}
 
-      {screen.view === 'crossword' && (
-        <CrosswordGame
-          puzzleId={screen.puzzleId ?? dailyCrossword.id}
-          isDaily={screen.isDaily ?? true}
-          todayKey={todayKey}
-          settings={settings}
-          onBack={goHome}
-          onOpenArchive={() => navigate({ view: 'crossword-archive' })}
-          onToggleTheme={toggleTheme}
-          onToggleAudio={toggleAudio}
-          onToggleHaptics={toggleHaptics}
-        />
-      )}
+        {screen.view === 'crossword' && (
+          <CrosswordGame
+            puzzleId={screen.puzzleId ?? dailyCrossword.id}
+            isDaily={screen.isDaily ?? true}
+            todayKey={todayKey}
+            settings={settings}
+            onBack={goHome}
+            onOpenArchive={() => navigate({ view: 'crossword-archive' })}
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+          />
+        )}
 
-      {screen.view === 'sudoku' && (
-        <SudokuGame
-          initialDifficulty={screen.difficulty ?? 'easy'}
-          dateKey={screen.dateKey ?? todayKey}
-          settings={settings}
-          onBack={goHome}
-          onToggleTheme={toggleTheme}
-          onToggleAudio={toggleAudio}
-          onToggleHaptics={toggleHaptics}
-        />
-      )}
+        {screen.view === 'sudoku' && (
+          <SudokuGame
+            initialDifficulty={screen.difficulty ?? 'easy'}
+            dateKey={screen.dateKey ?? todayKey}
+            settings={settings}
+            onBack={goHome}
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+          />
+        )}
 
-      {screen.view === 'block-puzzle' && (
-        <BlockPuzzleGame
-          settings={settings}
-          onBack={goHome}
-          onToggleTheme={toggleTheme}
-          onToggleAudio={toggleAudio}
-          onToggleHaptics={toggleHaptics}
-        />
-      )}
+        {screen.view === 'block-puzzle' && (
+          <BlockPuzzleGame
+            settings={settings}
+            onBack={goHome}
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+          />
+        )}
 
-      {screen.view === 'bubble-shooter' && (
-        <BubbleShooterGame
-          settings={settings}
-          onBack={goHome}
-          onToggleTheme={toggleTheme}
-          onToggleAudio={toggleAudio}
-          onToggleHaptics={toggleHaptics}
-        />
-      )}
+        {screen.view === 'bubble-shooter' && (
+          <BubbleShooterGame
+            settings={settings}
+            onBack={goHome}
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+          />
+        )}
 
-      {screen.view === '2048' && (
-        <Game2048
-          settings={settings}
-          onBack={goHome}
-          onToggleTheme={toggleTheme}
-          onToggleAudio={toggleAudio}
-          onToggleHaptics={toggleHaptics}
-        />
-      )}
+        {screen.view === '2048' && (
+          <Game2048
+            settings={settings}
+            onBack={goHome}
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+          />
+        )}
 
-      {screen.view === 'word-search' && (
-        <WordSearchGame
-          initialThemeId={screen.themeId}
-          initialIsDaily={screen.isDaily ?? true}
-          todayKey={todayKey}
-          settings={settings}
-          onBack={goHome}
-          onOpenArchive={() => navigate({ view: 'word-search-archive' })}
-          onToggleTheme={toggleTheme}
-          onToggleAudio={toggleAudio}
-          onToggleHaptics={toggleHaptics}
-        />
-      )}
+        {screen.view === 'word-search' && (
+          <WordSearchGame
+            initialThemeId={screen.themeId}
+            initialIsDaily={screen.isDaily ?? true}
+            todayKey={todayKey}
+            settings={settings}
+            onBack={goHome}
+            onOpenArchive={() => navigate({ view: 'word-search-archive' })}
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+          />
+        )}
 
-      {screen.view === 'word-search-archive' && (
-        <WordSearchArchive
-          todayKey={todayKey}
-          settings={settings}
-          onBack={goHome}
-          onSelectTheme={(themeId, isDaily) =>
-            navigate({ view: 'word-search', themeId, isDaily })
-          }
-          onToggleTheme={toggleTheme}
-          onToggleAudio={toggleAudio}
-          onToggleHaptics={toggleHaptics}
-        />
-      )}
+        {screen.view === 'word-search-archive' && (
+          <WordSearchArchive
+            todayKey={todayKey}
+            settings={settings}
+            onBack={goHome}
+            onSelectTheme={(themeId, isDaily) =>
+              navigate({ view: 'word-search', themeId, isDaily })
+            }
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+          />
+        )}
 
-      {screen.view === 'nonogram' && (
-        <NonogramGame
-          initialSize={screen.size ?? 5}
-          dateKey={screen.dateKey ?? todayKey}
-          settings={settings}
-          onBack={goHome}
-          onToggleTheme={toggleTheme}
-          onToggleAudio={toggleAudio}
-          onToggleHaptics={toggleHaptics}
-        />
-      )}
+        {screen.view === 'nonogram' && (
+          <NonogramGame
+            initialSize={screen.size ?? 5}
+            dateKey={screen.dateKey ?? todayKey}
+            settings={settings}
+            onBack={goHome}
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+          />
+        )}
 
-      {screen.view === 'minesweeper' && (
-        <MinesweeperGame
-          initialDifficulty={screen.difficulty ?? 'easy'}
-          settings={settings}
-          onBack={goHome}
-          onToggleTheme={toggleTheme}
-          onToggleAudio={toggleAudio}
-          onToggleHaptics={toggleHaptics}
-        />
-      )}
-    </div>
+        {screen.view === 'minesweeper' && (
+          <MinesweeperGame
+            initialDifficulty={screen.difficulty ?? 'easy'}
+            settings={settings}
+            onBack={goHome}
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+          />
+        )}
+
+        {screen.view === 'memory-match' && (
+          <MemoryMatchGame
+            initialSize={screen.size ?? 16}
+            settings={settings}
+            onBack={goHome}
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+          />
+        )}
+
+        {screen.view === 'solitaire' && (
+          <SolitaireGame
+            settings={settings}
+            onBack={goHome}
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+          />
+        )}
+
+        {screen.view === 'copter' && (
+          <CopterGame
+            settings={settings}
+            onBack={goHome}
+            onToggleTheme={toggleTheme}
+            onToggleAudio={toggleAudio}
+            onToggleHaptics={toggleHaptics}
+          />
+        )}
+
+        {showGuide && <HowToPlaySheet gameId={showGuide} onClose={() => setShowGuide(null)} />}
+      </div>
+    </HelpContext.Provider>
   );
 }

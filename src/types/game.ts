@@ -1,4 +1,5 @@
 export type ThemeMode = 'light' | 'dark';
+export type AudioTheme = 'soft' | 'wood' | 'marimba';
 
 export type Screen =
   | { view: 'home' }
@@ -11,11 +12,15 @@ export type Screen =
   | { view: 'word-search'; themeId?: string; isDaily?: boolean }
   | { view: 'word-search-archive' }
   | { view: 'nonogram'; size?: NonogramSize; dateKey?: string }
-  | { view: 'minesweeper'; difficulty?: MinesweeperDifficulty };
+  | { view: 'minesweeper'; difficulty?: MinesweeperDifficulty }
+  | { view: 'memory-match'; size?: MemoryMatchSize }
+  | { view: 'solitaire' }
+  | { view: 'copter' };
 
 export interface AppSettings {
   theme: ThemeMode;
   audioEnabled: boolean;
+  audioTheme?: AudioTheme;
   hapticsEnabled: boolean;
   colorblindSymbols?: boolean;
   sudokuRelaxed?: boolean;
@@ -287,4 +292,67 @@ export interface MinesweeperStats {
   totalWins: number;
   totalGames: number;
   bestTimes: Partial<Record<MinesweeperDifficulty, number>>;
+}
+
+/* ---------- Memory Match (Wave 5) ---------- */
+export type MemoryMatchSize = 16 | 20; // 4x4 (8 pairs) or 4x5 (10 pairs)
+
+export interface MemoryMatchCard {
+  id: number;
+  symbolId: number;
+  matched: boolean;
+}
+
+export interface MemoryMatchProgress {
+  size: MemoryMatchSize;
+  cards: MemoryMatchCard[];
+  moves: number;
+  pairsFound: number;
+  elapsedSeconds: number;
+  completed: boolean;
+}
+
+export interface MemoryMatchStats {
+  totalWins: number;
+  bestMoves: Partial<Record<MemoryMatchSize, number>>;
+  bestTimes: Partial<Record<MemoryMatchSize, number>>;
+}
+
+/* ---------- Klondike Solitaire (Wave 5) ---------- */
+export type SolitaireSuit = 'hearts' | 'diamonds' | 'clubs' | 'spades';
+
+export interface SolitaireCard {
+  id: string;
+  suit: SolitaireSuit;
+  rank: number; // 1 = A, 11 = J, 12 = Q, 13 = K
+  faceUp: boolean;
+}
+
+export interface SolitaireState {
+  stock: SolitaireCard[];
+  waste: SolitaireCard[];
+  foundations: SolitaireCard[][]; // 4 piles
+  tableau: SolitaireCard[][]; // 7 columns
+  score: number;
+  moves: number;
+}
+
+export interface SolitaireProgress extends SolitaireState {
+  elapsedSeconds: number;
+  won: boolean;
+  history: SolitaireState[];
+}
+
+export interface SolitaireStats {
+  totalWins: number;
+  totalGames: number;
+  bestScore: number;
+  bestTimeSeconds: number | null;
+}
+
+/* ---------- Copter (Classic Cave Flier) ---------- */
+export interface CopterStats {
+  bestScore: number;
+  totalFlights: number;
+  totalDistance: number;
 }

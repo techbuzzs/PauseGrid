@@ -10,7 +10,7 @@ export function useSettings() {
 
   useEffect(() => {
     saveSettings(settings);
-    configureFeedback(settings.audioEnabled, settings.hapticsEnabled);
+    configureFeedback(settings.audioEnabled, settings.hapticsEnabled, settings.audioTheme ?? 'soft');
 
     const root = document.documentElement;
     root.setAttribute('data-theme', settings.theme);
@@ -37,7 +37,7 @@ export function useSettings() {
   const toggleAudio = useCallback(() => {
     setSettings((prev) => {
       const next = !prev.audioEnabled;
-      configureFeedback(next, prev.hapticsEnabled);
+      configureFeedback(next, prev.hapticsEnabled, prev.audioTheme ?? 'soft');
       if (next) feedback('toggle', 'light');
       return { ...prev, audioEnabled: next };
     });
@@ -46,7 +46,7 @@ export function useSettings() {
   const toggleHaptics = useCallback(() => {
     setSettings((prev) => {
       const next = !prev.hapticsEnabled;
-      configureFeedback(prev.audioEnabled, next);
+      configureFeedback(prev.audioEnabled, next, prev.audioTheme ?? 'soft');
       if (next) feedback('toggle', 'medium');
       return { ...prev, hapticsEnabled: next };
     });

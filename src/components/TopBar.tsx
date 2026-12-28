@@ -1,11 +1,13 @@
-import { ChevronLeft, Moon, Sun, Vibrate, Volume2, VolumeX } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { ChevronLeft, HelpCircle, Moon, Sun, Vibrate, Volume2, VolumeX } from 'lucide-react';
+import { useContext, type ReactNode } from 'react';
 import type { AppSettings } from '../types/game';
+import { HelpContext } from './HelpContext';
 
 interface TopBarProps {
   title?: string;
   subtitle?: string;
   onBack?: () => void;
+  onHelp?: () => void;
   rightSlot?: ReactNode;
   settings: AppSettings;
   onToggleTheme: () => void;
@@ -18,6 +20,7 @@ export function TopBar({
   title,
   subtitle,
   onBack,
+  onHelp,
   rightSlot,
   settings,
   onToggleTheme,
@@ -25,6 +28,9 @@ export function TopBar({
   onToggleHaptics,
   variant = 'sub',
 }: TopBarProps) {
+  const contextHelp = useContext(HelpContext);
+  const effectiveHelp = onHelp ?? contextHelp;
+
   if (variant === 'home') {
     return (
       <header className="top-bar top-bar-home">
@@ -75,6 +81,18 @@ export function TopBar({
       </div>
       <div className="top-bar-right">
         {rightSlot}
+        {effectiveHelp && (
+          <button
+            type="button"
+            className="icon-btn"
+            id="btn-top-help"
+            onClick={effectiveHelp}
+            aria-label="How to play"
+            title="How to play"
+          >
+            <HelpCircle size={18} />
+          </button>
+        )}
         <button
           type="button"
           className={`icon-btn ${settings.audioEnabled ? '' : 'muted'}`}
