@@ -5,7 +5,10 @@ import {
   CheckCircle2,
   Circle,
   Clock,
+  Dices,
+  Droplets,
   Egg,
+  Hexagon,
   Flame,
   Grid2X2,
   Grid3X3,
@@ -35,6 +38,8 @@ import {
   loadBlockStats,
   loadBubbleProgress,
   loadBubbleStats,
+  loadColorSortProgress,
+  loadColorSortStats,
   loadCombinedStreak,
   loadCopterStats,
   loadCrosswordProgress,
@@ -42,6 +47,8 @@ import {
   loadDotsBoxesProgress,
   loadDotsBoxesStats,
   loadEggCatchStats,
+  loadLudoProgress,
+  loadLudoStats,
   loadMemoryMatchProgress,
   loadMemoryMatchStats,
   loadMinesweeperProgress,
@@ -54,6 +61,8 @@ import {
   loadSudokuStats,
   loadWordSearchProgress,
   loadWordSearchStats,
+  loadWordNestProgress,
+  loadWordNestStats,
   loadWordieProgress,
   loadWordieStats,
 } from '../lib/storage';
@@ -155,14 +164,29 @@ export function HomeHub({
 
   const ecStats = loadEggCatchStats();
 
+  const wnProg = loadWordNestProgress(`daily-${todayKey}`);
+  const wnStats = loadWordNestStats();
+  const wnStreak = getActiveStreak(wnStats, todayKey);
+  const wnDoneToday = wnStats.completedDates.includes(todayKey) || Boolean(wnProg?.completed);
+  const wnInProgress = Boolean(wnProg && !wnProg.completed && wnProg.foundWords.length > 0);
+
+  const csStats = loadColorSortStats();
+  const csProg = loadColorSortProgress();
+  const csInProgress = Boolean(csProg && !csProg.won && csProg.moves > 0);
+
+  const ludoStats = loadLudoStats();
+  const ludoProg = loadLudoProgress();
+  const ludoInProgress = Boolean(ludoProg && ludoProg.phase !== 'over' && ludoProg.tokens.flat().some((s) => s >= 0));
+
   const combined = loadCombinedStreak(todayKey);
-  const dailyTotal = 5;
+  const dailyTotal = 6;
   const dailyDoneCount =
     (cwDoneToday ? 1 : 0) +
     (suDoneToday ? 1 : 0) +
     (wsDoneToday ? 1 : 0) +
     (ngDoneToday ? 1 : 0) +
-    (wdDoneToday ? 1 : 0);
+    (wdDoneToday ? 1 : 0) +
+    (wnDoneToday ? 1 : 0);
   const bestSudokuTime =
     suStats.bestTimes[sudokuDiff] !== undefined ? formatDuration(suStats.bestTimes[sudokuDiff]!) : '—';
 
@@ -233,13 +257,13 @@ export function HomeHub({
             </div>
             <div className="stat-cell">
               <span className="stat-value tabular">
-                {cwStats.totalSolved + suStats.totalSolved + wsStats.totalSolved + ngStats.totalSolved + wdStats.totalWins}
+                {cwStats.totalSolved + suStats.totalSolved + wsStats.totalSolved + ngStats.totalSolved + wdStats.totalWins + wnStats.totalCompleted}
               </span>
               <span className="stat-label">Solved total</span>
             </div>
             <div className="stat-cell">
               <span className="stat-value tabular">
-                {Math.max(cwStreak, suStreak, wsStreak, ngStreak, wdStreak)}d
+                {Math.max(cwStreak, suStreak, wsStreak, ngStreak, wdStreak, wnStreak)}d
               </span>
               <span className="stat-label">Top game streak</span>
             </div>
@@ -250,7 +274,7 @@ export function HomeHub({
         <div className="section-header">
           <h3 className="section-title">Daily Games</h3>
           <span className="date-label" style={{ margin: 0 }}>
-            14 offline games
+            17 offline games
           </span>
         </div>
 
@@ -540,6 +564,57 @@ export function HomeHub({
               </button>
             </div>
           </article>
+
+          {/* Daily Word Nest (Hex Hive) */}
+          <article className="game-card">
+            <div className="game-card-main">
+              <div className="game-tile wordnest" aria-hidden="true">
+                <Hexagon size={24} strokeWidth={2.1} />
+              </div>
+              <div className="game-info">
+                <div className="game-title-row">
+                  <span className="game-title">Word Nest</span>
+                  {wnDoneToday ? (
+                    <span className="status-badge done">
+                      <CheckCircle2 size={11} /> Done
+                    </span>
+                  ) : wnInProgress ? (
+                    <span className="status-badge progress tabular">
+                      {wnProg!.score} pts
+                    </span>
+                  ) : null}
+                </div>
+                <div className="game-desc">
+                  7-letter hex hive · {wnStreak}d streak · Best {wnStats.bestScore}
+                </div>
+              </div>
+            </div>
+            <div className="game-card-actions">
+              <button
+                type="button"
+                className="btn btn-amber"
+                id="btn-play-word-nest"
+                onClick={() => {
+                  feedback('tap', 'light');
+                  onNavigate({ view: 'word-nest', dateKey: todayKey, mode: 'daily' });
+                }}
+              >
+                <Play size={16} fill="currentColor" />
+                {wnDoneToday ? 'View Daily' : wnInProgress ? 'Resume Daily' : 'Play Daily'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                id="btn-play-word-nest-practice"
+                onClick={() => {
+                  feedback('tap', 'light');
+                  onNavigate({ view: 'word-nest', dateKey: todayKey, mode: 'practice' });
+                }}
+              >
+                Practice
+              </button>
+            </div>
+          </article>
         </section>
 
         {/* Relaxed Endless Games (4) */}
@@ -785,6 +860,60 @@ export function HomeHub({
               <span className="status-badge done">Play</span>
             </div>
           </button>
+
+          <button
+            type="button"
+            id="btn-play-color-sort"
+            className="wave2-card"
+            onClick={() => {
+              feedback('tap', 'light');
+              onNavigate({ view: 'color-sort' });
+            }}
+          >
+            <div className="wave2-card-top">
+              <div className="game-tile colorsort" style={{ width: 44, height: 44, borderRadius: 12 }} aria-hidden="true">
+                <Droplets size={21} strokeWidth={2.1} />
+              </div>
+              {csInProgress ? (
+                <span className="status-badge progress tabular">Lv {csProg!.level}</span>
+              ) : (
+                <span className="status-badge done">Play</span>
+              )}
+            </div>
+            <div>
+              <div className="soon-title">Color Sort</div>
+              <div className="wave2-desc">
+                Tube sort · Best Lv <strong className="tabular">{csStats.bestLevel}</strong>
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            id="btn-play-ludo"
+            className="wave2-card"
+            onClick={() => {
+              feedback('tap', 'light');
+              onNavigate({ view: 'ludo' });
+            }}
+          >
+            <div className="wave2-card-top">
+              <div className="game-tile ludo" style={{ width: 44, height: 44, borderRadius: 12 }} aria-hidden="true">
+                <Dices size={21} strokeWidth={2.1} />
+              </div>
+              {ludoInProgress ? (
+                <span className="status-badge progress">Resume</span>
+              ) : (
+                <span className="status-badge done">Play</span>
+              )}
+            </div>
+            <div>
+              <div className="soon-title">Ludo</div>
+              <div className="wave2-desc">
+                AI / 2P / 4P · <strong className="tabular">{ludoStats.totalWinsVsAi}</strong> wins
+              </div>
+            </div>
+          </button>
         </section>
 
         {/* Subtle Bottom Toggles */}
@@ -811,7 +940,10 @@ export function HomeHub({
               Haptics {settings.hapticsEnabled ? 'On' : 'Off'}
             </button>
           </div>
-          <span>v5.0 · Local only</span>
+          <span className="hub-footer-meta">
+            v5.0 · Local only ·{' '}
+            <a href="./privacy.html" className="hub-footer-link">Privacy</a>
+          </span>
         </footer>
       </main>
 

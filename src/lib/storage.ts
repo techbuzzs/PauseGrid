@@ -30,6 +30,12 @@ import type {
   SudokuStats,
   WordSearchProgress,
   WordSearchStats,
+  ColorSortProgress,
+  ColorSortStats,
+  LudoProgress,
+  LudoStats,
+  WordNestProgress,
+  WordNestStats,
   WordieProgress,
   WordieStats,
 } from '../types/game';
@@ -65,6 +71,12 @@ const KEYS = {
   dotsBoxesProgress: 'pausegrid:db:prog:v1',
   dotsBoxesStats: 'pausegrid:db:stats:v1',
   eggCatchStats: 'pausegrid:egg:stats:v1',
+  wordNestProgressPrefix: 'pausegrid:wn:prog:',
+  wordNestStats: 'pausegrid:wn:stats:v1',
+  colorSortProgress: 'pausegrid:cs:prog:v1',
+  colorSortStats: 'pausegrid:cs:stats:v1',
+  ludoProgress: 'pausegrid:ludo:prog:v1',
+  ludoStats: 'pausegrid:ludo:stats:v1',
 } as const;
 
 function readJson<T>(key: string, fallback: T): T {
@@ -752,6 +764,7 @@ export function loadCombinedStreak(todayKey: string = getTodayKey()): {
   const ws = loadWordSearchStats();
   const ng = loadNonogramStats();
   const wd = loadWordieStats();
+  const wn = loadWordNestStats();
   const mergedDates = Array.from(
     new Set([
       ...hub.completedDates,
@@ -760,6 +773,7 @@ export function loadCombinedStreak(todayKey: string = getTodayKey()): {
       ...ws.completedDates,
       ...ng.completedDates,
       ...wd.completedDates,
+      ...wn.completedDates,
     ])
   ).sort();
   const merged: StreakStats = {
@@ -770,7 +784,8 @@ export function loadCombinedStreak(todayKey: string = getTodayKey()): {
       su.bestStreak,
       ws.bestStreak,
       ng.bestStreak,
-      wd.bestStreak
+      wd.bestStreak,
+      wn.bestStreak
     ),
     lastCompletedDate: mergedDates.length ? mergedDates[mergedDates.length - 1] : null,
     completedDates: mergedDates,
@@ -784,7 +799,7 @@ export function loadCombinedStreak(todayKey: string = getTodayKey()): {
   };
 }
 
-/** Returns count (0..5) of daily games completed on each dateKey for the 28-day heatmap. */
+/** Returns count (0..6) of daily games completed on each dateKey for the 28-day heatmap. */
 export function getDailyCompletionCounts(): Record<string, number> {
   const counts: Record<string, number> = {};
   const lists = [
@@ -793,6 +808,7 @@ export function getDailyCompletionCounts(): Record<string, number> {
     loadWordSearchStats().completedDates,
     loadNonogramStats().completedDates,
     loadWordieStats().completedDates,
+    loadWordNestStats().completedDates,
   ];
   for (const list of lists) {
     for (const d of list) {
@@ -862,4 +878,120 @@ export function resetAllGameData(): void {
   } catch {
     // Ignore
   }
+}
+
+/* ---------- Word Nest (Daily #6) ---------- */
+export function loadWordNestProgress(puzzleKey: string): WordNestProgress | null {
+  return readJson<WordNestProgress | null>(`${KEYS.wordNestProgressPrefix}${puzzleKey}`, null);
+}
+
+export function saveWordNestProgress(progress: WordNestProgress): void {
+  writeJson(`${KEYS.wordNestProgressPrefix}${progress.puzzleKey}`, progress);
+}
+
+export function loadWordNestStats(): WordNestStats {
+  return readJson<WordNestStats>(KEYS.wordNestStats, {
+    currentStreak: 0,
+    bestStreak: 0,
+    lastCompletedDate: null,
+    completedDates: [],
+    totalPlayed: 0,
+    totalCompleted: 0,
+    bestScore: 0,
+    totalWordsFound: 0,
+  });
+}
+
+export function recordWordNestScore(
+  score: number,
+  wordsAdded: number,
+  markDailyDone: boolean,
+  isDaily: boolean,
+  dateKey: string = getTodayKey()
+): WordNestStats {
+  const prev = loadWordNestStats();
+  const baseStreak = isDaily && markDailyDone ? updateStreak(prev, dateKey) : prev;
+  const newlyCompleted = markDailyDone && !prev.completedDates.includes(dateKey);
+  const next: WordNestStats = {
+    ...baseStreak,
+    totalPlayed: prev.totalPlayed + (prev.totalWordsFound === 0 && wordsAdded > 0 ? 1 : 0),
+    totalCompleted: prev.totalCompleted + (newlyCompleted ? 1 : 0),
+    bestScore: Math.max(prev.bestScore, score),
+    totalWordsFound: prev.totalWordsFound + wordsAdded,
+  };
+  writeJson(KEYS.wordNestStats, next);
+  if (isDaily && markDailyDone) recordHubDailyActivity(dateKey);
+  return next;
+}
+
+/* ---------- Color Sort ---------- */
+export function loadColorSortProgress(): ColorSortProgress | null {
+  return readJson<ColorSortProgress | null>(KEYS.colorSortProgress, null);
+}
+
+export function saveColorSortProgress(progress: ColorSortProgress | null): void {
+  if (progress === null) {
+    try {
+      localStorage.removeItem(KEYS.colorSortProgress);
+    } catch {
+      // Ignore
+    }
+    return;
+  }
+  writeJson(KEYS.colorSortProgress, progress);
+}
+
+export function loadColorSortStats(): ColorSortStats {
+  return readJson<ColorSortStats>(KEYS.colorSortStats, {
+    bestLevel: 1,
+    totalCleared: 0,
+    totalMoves: 0,
+  });
+}
+
+export function recordColorSortClear(level: number, moves: number): ColorSortStats {
+  const prev = loadColorSortStats();
+  const next: ColorSortStats = {
+    bestLevel: Math.max(prev.bestLevel, level + 1),
+    totalCleared: prev.totalCleared + 1,
+    totalMoves: prev.totalMoves + moves,
+  };
+  writeJson(KEYS.colorSortStats, next);
+  return next;
+}
+
+/* ---------- Ludo ---------- */
+export function loadLudoProgress(): LudoProgress | null {
+  return readJson<LudoProgress | null>(KEYS.ludoProgress, null);
+}
+
+export function saveLudoProgress(progress: LudoProgress | null): void {
+  if (progress === null) {
+    try {
+      localStorage.removeItem(KEYS.ludoProgress);
+    } catch {
+      // Ignore
+    }
+    return;
+  }
+  writeJson(KEYS.ludoProgress, progress);
+}
+
+export function loadLudoStats(): LudoStats {
+  return readJson<LudoStats>(KEYS.ludoStats, {
+    totalGames: 0,
+    totalWinsVsAi: 0,
+    pvpGames: 0,
+  });
+}
+
+export function recordLudoResult(wonVsAi: boolean, isPvp: boolean): LudoStats {
+  const prev = loadLudoStats();
+  const next: LudoStats = {
+    totalGames: prev.totalGames + 1,
+    totalWinsVsAi: prev.totalWinsVsAi + (wonVsAi ? 1 : 0),
+    pvpGames: prev.pvpGames + (isPvp ? 1 : 0),
+  };
+  writeJson(KEYS.ludoStats, next);
+  return next;
 }

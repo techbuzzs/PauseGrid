@@ -36,6 +36,26 @@ import {
   stepEggCatch,
 } from '../src/lib/eggCatch';
 import {
+  applyPour,
+  canPour,
+  generateColorSortLevel,
+  isColorSortSolved,
+} from '../src/lib/colorSort';
+import {
+  LUDO_FINISH_STEP,
+  applyLudoMove,
+  applyLudoRoll,
+  chooseLudoAiMove,
+  createInitialLudoState,
+  getLegalTokenMoves,
+} from '../src/lib/ludo';
+import {
+  CLEAN_WORD_NEST_PUZZLES,
+  getDailyWordNestPuzzle,
+  isWordNestPangram,
+  validateWordNestGuess,
+} from '../src/lib/wordNest';
+import {
   evaluateWordieGuess,
   getDailyWordieTarget,
   isValidWordieGuess,
@@ -316,8 +336,8 @@ describe('Klondike Solitaire (Draw-1)', () => {
 });
 
 describe('How to Play guides', () => {
-  it('provides concise instructions for all 14 games', () => {
-    expect(Object.keys(GAME_GUIDES)).toHaveLength(14);
+  it('provides concise instructions for all 17 games', () => {
+    expect(Object.keys(GAME_GUIDES)).toHaveLength(17);
     for (const guide of Object.values(GAME_GUIDES)) {
       expect(guide.title.length).toBeGreaterThan(2);
       expect(guide.steps.length).toBeGreaterThanOrEqual(3);
@@ -455,5 +475,43 @@ describe('Easter Egg Catch', () => {
     expect(missRes.events.missed).toBe(1);
     expect(missRes.next.lives).toBe(0);
     expect(missRes.events.gameOverNow).toBe(true);
+  });
+});
+
+describe('Word Nest engine', () => {
+  it('provides sanitized daily puzzles with valid pangrams', () => {
+    const p = getDailyWordNestPuzzle('20261228');
+    expect(CLEAN_WORD_NEST_PUZZLES.length).toBeGreaterThanOrEqual(6);
+    expect(p.outer.length).toBe(6);
+    expect(p.pangrams.length).toBeGreaterThanOrEqual(1);
+    expect(isWordNestPangram(p, p.pangrams[0])).toBe(true);
+    const ok = validateWordNestGuess(p, p.pangrams[0], []);
+    expect(ok.ok).toBe(true);
+  });
+});
+
+describe('Color Sort engine', () => {
+  it('generates unsolved levels and pours matching layers cleanly', () => {
+    const { tubes, capacity } = generateColorSortLevel(1);
+    expect(isColorSortSolved(tubes, capacity)).toBe(false);
+    expect(canPour(tubes, 0, tubes.length - 1, capacity)).toBe(true);
+    const res = applyPour(tubes, 0, tubes.length - 1, capacity);
+    expect(res).not.toBeNull();
+    expect(res!.movedCount).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('Ludo engine', () => {
+  it('requires a 6 to exit yard and supports AI move selection', () => {
+    const start = createInitialLudoState('ai');
+    expect(getLegalTokenMoves(start, 0, 4)).toEqual([]);
+    const rolled = applyLudoRoll(start, 6);
+    expect(rolled.phase).toBe('move');
+    const moved = applyLudoMove(rolled, 0);
+    expect(moved.nextState.tokens[0][0]).toBe(0);
+    expect(moved.nextState.currentTurnIdx).toBe(0); // bonus roll on 6
+    expect(LUDO_FINISH_STEP).toBe(57);
+    const aiPick = chooseLudoAiMove(applyLudoRoll(createInitialLudoState('ai'), 6));
+    expect(aiPick).toBe(0);
   });
 });

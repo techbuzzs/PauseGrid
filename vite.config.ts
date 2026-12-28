@@ -10,11 +10,11 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'maskable-512x512.png'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'maskable-512x512.png', 'privacy.html'],
       manifest: {
         name: 'PauseGrid',
         short_name: 'PauseGrid',
-        description: 'Calm, offline-first game hub with 14 games: Crossword, Sudoku, Word Search, Nonogram, Wordie, Block Puzzle, Bubble Shooter, 2048, Minesweeper, Memory Match, Solitaire, Copter, Dots & Boxes, and Easter Egg.',
+        description: 'Calm, offline-first game hub with 17 games: Crossword, Sudoku, Word Search, Nonogram, Wordie, Word Nest, Block Puzzle, Bubble Shooter, 2048, Minesweeper, Memory Match, Solitaire, Copter, Dots & Boxes, Easter Egg, Color Sort, and Ludo.',
         theme_color: '#F6F3EC',
         background_color: '#F6F3EC',
         display: 'standalone',

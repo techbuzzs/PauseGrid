@@ -1868,7 +1868,9 @@ button:focus-visible {
   height: 28px;
   border-radius: 50%;
   border: 1.5px solid;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
@@ -4022,3 +4024,297 @@ button:focus-visible {
 
 
 
+
+.hub-footer-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hub-footer-link,
+.stats-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--border, rgba(30, 36, 33, 0.25));
+  text-underline-offset: 2px;
+}
+
+.stats-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+/* ---------- Word Nest, Color Sort & Ludo Tiles ---------- */
+.game-tile.wordnest {
+  background: rgba(209, 154, 69, 0.16);
+  color: #b47c24;
+}
+.game-tile.colorsort {
+  background: rgba(69, 138, 142, 0.15);
+  color: #3a7b7f;
+}
+.game-tile.ludo {
+  background: rgba(58, 125, 101, 0.15);
+  color: #2f6c56;
+}
+[data-theme='dark'] .game-tile.wordnest {
+  color: #e5b261;
+}
+[data-theme='dark'] .game-tile.colorsort {
+  color: #69b8bd;
+}
+[data-theme='dark'] .game-tile.ludo {
+  color: #69b59d;
+}
+
+/* ---------- Word Nest ---------- */
+.wn-body,
+.cs-body,
+.ludo-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  flex: 1;
+  overflow-y: auto;
+}
+.wn-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--surface-alt, rgba(30, 36, 33, 0.08));
+  overflow: hidden;
+}
+.wn-progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: #c98f36;
+  transition: width 220ms ease;
+}
+.wn-found-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--surface, #fffdf8);
+  border: 1px solid var(--border, rgba(30, 36, 33, 0.1));
+}
+.wn-found-empty {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+.wn-word-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: rgba(42, 107, 88, 0.12);
+  color: var(--ink);
+}
+.wn-word-pill.pangram {
+  background: rgba(209, 154, 69, 0.24);
+  color: #8a5c14;
+}
+[data-theme='dark'] .wn-word-pill.pangram {
+  color: #f0c26b;
+}
+.wn-draft-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 58px;
+  justify-content: center;
+}
+.wn-notice {
+  font-size: 0.78rem;
+  font-weight: 600;
+  min-height: 18px;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.wn-notice.show {
+  opacity: 1;
+}
+.wn-notice.ok {
+  color: #2a6b58;
+}
+.wn-notice.err {
+  color: #b54542;
+}
+.wn-notice.pangram {
+  color: #b47c24;
+}
+.wn-draft {
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  min-height: 36px;
+}
+.wn-draft .center-char {
+  color: #c98f36;
+}
+.wn-draft-placeholder {
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-muted);
+}
+.wn-hive-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4px 0;
+}
+.wn-hive-svg {
+  width: min(260px, 78vw);
+  height: auto;
+  user-select: none;
+  touch-action: manipulation;
+}
+.wn-hex {
+  cursor: pointer;
+}
+.wn-hex polygon {
+  transition: transform 100ms ease, filter 120ms ease;
+  stroke: var(--bg, #f6f3ec);
+  stroke-width: 3.5;
+}
+.wn-hex.center polygon {
+  fill: #e0ad52;
+}
+.wn-hex.outer polygon {
+  fill: var(--surface-alt, #e7e2d6);
+}
+[data-theme='dark'] .wn-hex.outer polygon {
+  fill: #27322d;
+}
+.wn-hex text {
+  font-size: 20px;
+  font-weight: 700;
+  fill: #1e2421;
+  pointer-events: none;
+}
+[data-theme='dark'] .wn-hex.outer text {
+  fill: #ece9e1;
+}
+.wn-hex:active polygon {
+  filter: brightness(0.92);
+}
+.wn-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ---------- Color Sort ---------- */
+.cs-board {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 14px 12px;
+  padding: 18px 8px;
+  flex: 1;
+}
+.cs-tube {
+  width: 54px;
+  height: 156px;
+  padding: 4px;
+  border-radius: 10px 10px 26px 26px;
+  border: 2px solid var(--border, rgba(30, 36, 33, 0.22));
+  background: var(--surface, #fffdf8);
+  cursor: pointer;
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  display: flex;
+}
+.cs-tube.selected {
+  transform: translateY(-14px);
+  border-color: #2a6b58;
+  box-shadow: 0 8px 18px rgba(42, 107, 88, 0.16);
+}
+.cs-tube.complete {
+  border-color: #4e8f77;
+}
+.cs-tube-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 3px;
+  border-radius: 6px 6px 20px 20px;
+  overflow: hidden;
+}
+.cs-layer {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+.cs-layer.empty {
+  background: transparent;
+}
+.cs-sym {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.85);
+}
+.cs-controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ---------- Ludo ---------- */
+.ludo-turn-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface, #fffdf8);
+  border: 1px solid var(--border, rgba(30, 36, 33, 0.1));
+  font-size: 0.84rem;
+}
+.ludo-turn-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.ludo-turn-text {
+  color: var(--ink);
+}
+.ludo-board-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+}
+.ludo-board {
+  width: min(360px, 94vw);
+  height: auto;
+  touch-action: manipulation;
+}
+.ludo-token.movable {
+  cursor: pointer;
+}
+.ludo-controls {
+  display: flex;
+  justify-content: center;
+}
+.ludo-roll-btn {
+  min-width: 170px;
+  gap: 10px;
+}
