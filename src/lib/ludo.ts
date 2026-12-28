@@ -63,7 +63,7 @@ export const LUDO_FINISH_STEP = 57;
 
 export function createInitialLudoState(mode: LudoMode): LudoProgress {
   const activePlayers: LudoColorId[] =
-    mode === 'pvp4' ? [0, 1, 2, 3] : [0, 2]; // 2P & AI sit diagonally opposite
+    mode === 'pvp4' ? [0, 1, 2, 3] : mode === 'pvp3' ? [0, 1, 2] : [0, 2]; // 2P & AI sit diagonally opposite
   return {
     mode,
     tokens: [
@@ -269,4 +269,14 @@ export function chooseLudoAiMove(state: LudoProgress): number | null {
     }
   }
   return bestToken;
+}
+
+/** Returns the step-by-step sequence of positions for animating a token hop. */
+export function getLudoHopPath(oldStep: number, dice: number): number[] {
+  if (oldStep === -1) return dice === 6 ? [0] : [];
+  const path: number[] = [];
+  for (let s = oldStep + 1; s <= oldStep + dice && s <= LUDO_FINISH_STEP; s++) {
+    path.push(s);
+  }
+  return path;
 }

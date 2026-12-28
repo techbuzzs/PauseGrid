@@ -1,4 +1,4 @@
-import { Plus, RotateCcw, Trophy, Undo2 } from 'lucide-react';
+import { Grid, Plus, RotateCcw, Trophy, Undo2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   COLOR_SORT_PALETTE,
@@ -63,6 +63,8 @@ export function ColorSortGame({
   const [won, setWon] = useState(initial.won);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [showHelp, setShowHelp] = useState(false);
+  const [showLevels, setShowLevels] = useState(false);
+  const [pouring, setPouring] = useState<{ from: number; to: number } | null>(null);
   const [stats, setStats] = useState(() => loadColorSortStats());
 
   const showSymbols = settings.colorblindSymbols !== false;
@@ -106,6 +108,10 @@ export function ColorSortGame({
     }
 
     setHistory((prev) => [...prev.slice(-24), cloneTubes(tubes)]);
+    if (!settings.reduceMotion) {
+      setPouring({ from: selectedIdx, to: idx });
+      window.setTimeout(() => setPouring(null), 260);
+    }
     setTubes(res.nextTubes);
     const nextMoves = moves + 1;
     setMoves(nextMoves);
@@ -150,6 +156,8 @@ export function ColorSortGame({
     setExtraTubeUsed(false);
     setWon(false);
     setSelectedIdx(null);
+    setShowLevels(false);
+    setPouring(null);
     feedback('toggle', 'light');
   };
 
@@ -191,7 +199,7 @@ export function ColorSortGame({
                 key={idx}
                 type="button"
                 id={`cs-tube-${idx}`}
-                className={`cs-tube ${isSelected ? 'selected' : ''} ${complete ? 'complete' : ''}`}
+                className={`cs-tube ${isSelected ? 'selected' : ''} ${complete ? 'complete' : ''} ${pouring?.from === idx ? 'pouring-from' : ''} ${pouring?.to === idx ? 'pouring-to' : ''}`}
                 onClick={() => handleTubeClick(idx)}
                 aria-label={`Tube ${idx + 1}, ${tube.length} of ${TUBE_CAPACITY} filled${complete ? ', complete' : ''}`}
               >
@@ -220,7 +228,34 @@ export function ColorSortGame({
           })}
         </div>
 
+        {showLevels && (
+          <div className="cs-level-grid" aria-label="Color Sort level selector">
+            {Array.from({ length: Math.max(20, stats.bestLevel + 2) }, (_, i) => i + 1).map((lv) => (
+              <button
+                key={lv}
+                type="button"
+                className={`cs-level-pill tabular ${lv === level ? 'active' : ''} ${lv < stats.bestLevel ? 'cleared' : ''}`}
+                onClick={() => startLevel(lv)}
+              >
+                {lv}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="cs-controls">
+          <button
+            type="button"
+            id="btn-cs-levels"
+            className={`su-tool-btn ${showLevels ? 'active' : ''}`}
+            onClick={() => {
+              feedback('toggle', 'light');
+              setShowLevels((v) => !v);
+            }}
+          >
+            <Grid size={18} />
+            Levels
+          </button>
           <button
             type="button"
             id="btn-cs-undo"

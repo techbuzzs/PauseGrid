@@ -1,6 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
-import type { AudioTheme } from '../types/game';
+import type { AudioTheme, AudioVolume } from '../types/game';
 
 type SoundKind = 'tap' | 'key' | 'erase' | 'toggle' | 'check-ok' | 'check-bad' | 'win' | 'undo';
 
@@ -8,11 +8,24 @@ let audioCtx: AudioContext | null = null;
 let audioEnabled = true;
 let hapticsEnabled = true;
 let audioTheme: AudioTheme = 'soft';
+let audioVolume: AudioVolume = 'full';
 
-export function configureFeedback(audio: boolean, haptics: boolean, theme: AudioTheme = 'soft') {
+function getVolumeScale(): number {
+  if (audioVolume === 'low') return 0.35;
+  if (audioVolume === 'medium') return 0.65;
+  return 1;
+}
+
+export function configureFeedback(
+  audio: boolean,
+  haptics: boolean,
+  theme: AudioTheme = 'soft',
+  volume: AudioVolume = 'full'
+) {
   audioEnabled = audio;
   hapticsEnabled = haptics;
   audioTheme = theme;
+  audioVolume = volume;
 }
 
 function getAudioContext(): AudioContext | null {
@@ -50,7 +63,7 @@ function playTone(
     osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
   }
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(gainPeak, now + 0.006);
+  gain.gain.linearRampToValueAtTime(Math.max(0.0002, gainPeak * getVolumeScale()), now + 0.006);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
   osc.connect(gain);
   gain.connect(ctx.destination);

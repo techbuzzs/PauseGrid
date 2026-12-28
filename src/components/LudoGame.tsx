@@ -11,6 +11,7 @@ import {
   chooseLudoAiMove,
   createInitialLudoState,
   getLegalTokenMoves,
+  getLudoHopPath,
   getTokenBoardCoord,
   isAiTurn,
 } from '../lib/ludo';
@@ -59,6 +60,7 @@ export function LudoGame({
   const [statusMsg, setStatusMsg] = useState<string>('Roll to start');
   const [showHelp, setShowHelp] = useState(false);
   const [stats, setStats] = useState(() => loadLudoStats());
+  const [hopping, setHopping] = useState<{ color: LudoColorId; tokenIdx: number; step: number } | null>(null);
 
   const isDark = settings.theme === 'dark';
   const currentColor: LudoColorId = state.activePlayers[state.currentTurnIdx];
@@ -88,10 +90,10 @@ export function LudoGame({
     }
   }, [state]);
 
-  const handleMoveToken = useCallback(
-    (color: LudoColorId, tokenIdx: number) => {
-      if (state.phase !== 'move' || color !== currentColor || !legalMoves.includes(tokenIdx)) return;
-      const { nextState, captured, reachedHome } = applyLudoMove(state, tokenIdx);
+  const finalizeMove = useCallback(
+    (baseState: LudoProgress, tokenIdx: number) => {
+      const { nextState, captured, reachedHome } = applyLudoMove(baseState, tokenIdx);
+      setHopping(null);
       setState(nextState);
       if (nextState.phase === 'over' && nextState.winner !== null) {
         feedback('win', 'success');
@@ -105,7 +107,7 @@ export function LudoGame({
       } else if (reachedHome) {
         feedback('check-ok', 'medium');
         setStatusMsg('Home! Roll again');
-      } else if (state.dice === 6) {
+      } else if (baseState.dice === 6) {
         feedback('key', 'light');
         setStatusMsg('Rolled 6 — roll again');
       } else {
@@ -114,12 +116,35 @@ export function LudoGame({
         setStatusMsg(`${LUDO_TEAMS[nextC].name}’s turn`);
       }
     },
-    [state, currentColor, legalMoves]
+    []
+  );
+
+  const handleMoveToken = useCallback(
+    (color: LudoColorId, tokenIdx: number) => {
+      if (hopping || state.phase !== 'move' || color !== currentColor || !legalMoves.includes(tokenIdx) || state.dice === null) return;
+      const oldStep = state.tokens[color][tokenIdx];
+      const path = getLudoHopPath(oldStep, state.dice);
+      if (settings.reduceMotion || path.length <= 1) {
+        finalizeMove(state, tokenIdx);
+        return;
+      }
+      const snapshot = state;
+      path.forEach((step, i) => {
+        window.setTimeout(() => {
+          setHopping({ color, tokenIdx, step });
+          feedback('tap', 'light');
+          if (i === path.length - 1) {
+            window.setTimeout(() => finalizeMove(snapshot, tokenIdx), 110);
+          }
+        }, i * 120);
+      });
+    },
+    [hopping, state, currentColor, legalMoves, settings.reduceMotion, finalizeMove]
   );
 
   // Calm AI auto-play
   useEffect(() => {
-    if (!aiActive || showHelp || state.phase === 'over') return;
+    if (!aiActive || showHelp || hopping || state.phase === 'over') return;
     const timer = window.setTimeout(() => {
       if (state.phase === 'roll') {
         handleRoll();
@@ -129,7 +154,7 @@ export function LudoGame({
       }
     }, 620);
     return () => window.clearTimeout(timer);
-  }, [aiActive, state, showHelp, currentColor, handleRoll, handleMoveToken]);
+  }, [aiActive, state, showHelp, hopping, currentColor, handleRoll, handleMoveToken]);
 
   const switchMode = (nextMode: LudoMode) => {
     feedback('toggle', 'light');
@@ -150,7 +175,7 @@ export function LudoGame({
     <>
       <TopBar
         title="Ludo"
-        subtitle={state.mode === 'ai' ? 'vs Calm AI' : state.mode === 'pvp2' ? '2P Pass & Play' : '4P Pass & Play'}
+        subtitle={state.mode === 'ai' ? 'vs Calm AI' : state.mode === 'pvp2' ? '2P Pass & Play' : state.mode === 'pvp3' ? '3P Pass & Play' : '4P Pass & Play'}
         onBack={onBack}
         onHelp={() => setShowHelp(true)}
         settings={settings}
@@ -165,6 +190,7 @@ export function LudoGame({
             {([
               { id: 'ai', label: 'vs AI' },
               { id: 'pvp2', label: '2P' },
+              { id: 'pvp3', label: '3P' },
               { id: 'pvp4', label: '4P' },
             ] as Array<{ id: LudoMode; label: string }>).map((m) => (
               <button
@@ -302,8 +328,12 @@ export function LudoGame({
               const t = LUDO_TEAMS[colorId];
               const fill = isDark ? t.dark : t.light;
               return state.tokens[colorId].map((step, tokenIdx) => {
-                if (step === 57) return null; // Finished
-                const [r, c] = getTokenBoardCoord(colorId, tokenIdx, step);
+                const renderStep =
+                  hopping && hopping.color === colorId && hopping.tokenIdx === tokenIdx
+                    ? hopping.step
+                    : step;
+                if (renderStep === 57) return null; // Finished
+                const [r, c] = getTokenBoardCoord(colorId, tokenIdx, renderStep);
                 const offset = step === -1 ? 0 : (tokenIdx - 1.5) * 2.2;
                 const cx = c * cellSize + cellSize / 2 + offset * 0.4;
                 const cy = r * cellSize + cellSize / 2 + offset * 0.4;

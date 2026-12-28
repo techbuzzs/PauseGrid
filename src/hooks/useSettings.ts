@@ -10,10 +10,11 @@ export function useSettings() {
 
   useEffect(() => {
     saveSettings(settings);
-    configureFeedback(settings.audioEnabled, settings.hapticsEnabled, settings.audioTheme ?? 'soft');
+    configureFeedback(settings.audioEnabled, settings.hapticsEnabled, settings.audioTheme ?? 'soft', settings.audioVolume ?? 'full');
 
     const root = document.documentElement;
     root.setAttribute('data-theme', settings.theme);
+    root.setAttribute('data-reduced-motion', settings.reduceMotion ? 'true' : 'false');
 
     const themeColor = settings.theme === 'dark' ? '#121715' : '#F6F3EC';
     const meta = document.querySelector('meta[name="theme-color"]');
@@ -37,7 +38,7 @@ export function useSettings() {
   const toggleAudio = useCallback(() => {
     setSettings((prev) => {
       const next = !prev.audioEnabled;
-      configureFeedback(next, prev.hapticsEnabled, prev.audioTheme ?? 'soft');
+      configureFeedback(next, prev.hapticsEnabled, prev.audioTheme ?? 'soft', prev.audioVolume ?? 'full');
       if (next) feedback('toggle', 'light');
       return { ...prev, audioEnabled: next };
     });
@@ -46,7 +47,7 @@ export function useSettings() {
   const toggleHaptics = useCallback(() => {
     setSettings((prev) => {
       const next = !prev.hapticsEnabled;
-      configureFeedback(prev.audioEnabled, next, prev.audioTheme ?? 'soft');
+      configureFeedback(prev.audioEnabled, next, prev.audioTheme ?? 'soft', prev.audioVolume ?? 'full');
       if (next) feedback('toggle', 'medium');
       return { ...prev, hapticsEnabled: next };
     });
